@@ -15,15 +15,15 @@ function Open() {
 const PIPE = [
   { t: '화면 찾기', s: '장비별 화면 배치 확인', img: ['ocr/o1_photo.jpg'] },
   { t: 'LCD 펴기', s: '네 모서리 → 정면으로', img: ['ocr/o2_lcd.jpg'] },
-  { t: '숫자 칸 자르기', s: '항목 Avg · 단위 L/min 확인', img: ['ocr/o3_lcdbox.jpg'] },
+  { t: '숫자 칸 자르기', s: '항목 · 단위도 함께 확인', img: ['ocr/o3_lcdbox.jpg'] },
   { t: '세 번 읽기', s: '그대로 · 대비 · 여백', img: ['ocr/v_raw.png', 'ocr/v_con.png', 'ocr/v_pad.png'] },
 ];
 
-/** 읽는 방식: 사진 → 펴기 → 숫자 칸 → 세 번 읽기 → 맞으면 넣고, 엇갈리면 빈칸. 아래 띠는 노트북에 넣은 판독기 */
+/** 읽는 방식: 사진 → 펴기 → 숫자 칸 → 세 번 읽기 → 두 번 이상 같고 검사도 통과하면 넣고, 아니면 빈칸. 아래 띠는 노트북에 넣은 판독기 */
 function How({ step }: SlideProps) {
   return (
     <Body className="flex flex-col">
-      <Title text="숫자 칸만 잘라 *세 번 읽고*, 값이 맞을 때만 넣습니다" className="text-[4.4rem]" />
+      <Title text="세 번 읽어 *두 번 이상 같을 때만* 값을 넣습니다" className="text-[4.4rem]" />
       <div className="mt-auto grid grid-cols-[repeat(4,1fr)_1.1fr] items-stretch gap-[1.4rem]">
         {PIPE.map((p, i) => {
           const on = step >= (i < 2 ? 0 : 1);
@@ -53,26 +53,34 @@ function How({ step }: SlideProps) {
         })}
         <div className="flex flex-col gap-[1.4rem]">
           <Step on={step >= 2} delay={0.2} className="flex flex-1 flex-col rounded-[1.8rem] bg-ok/10 p-[1.8rem] ring-1 ring-ok/40">
-            <p className="text-[1.5rem] leading-[1.35] font-bold text-ok">두 번 이상 같고 · 자릿수 · 단위 · 부호 통과</p>
+            <p className="text-[1.6rem] leading-[1.35] font-bold text-ok">
+              세 번 중 두 번 이상 같고
+              <br />
+              단위 · 부호까지 맞으면
+            </p>
             <p className="mt-auto text-[4.2rem] leading-none font-extrabold tabular-nums">1.0306</p>
             <p className="mt-[0.5rem] text-[1.5rem] font-semibold text-sub">값을 넣어요</p>
           </Step>
           <Step on={step >= 2} delay={0.45} className="flex flex-1 flex-col rounded-[1.8rem] bg-x/10 p-[1.8rem] ring-1 ring-x/40">
-            <p className="text-[1.5rem] font-bold text-x">하나라도 엇갈리면</p>
+            <p className="text-[1.6rem] leading-[1.35] font-bold text-x">
+              세 번 다 다르거나
+              <br />
+              단위 · 부호가 틀리면
+            </p>
             <p className="mt-auto text-[4.2rem] leading-none font-extrabold">빈칸</p>
             <p className="mt-[0.5rem] text-[1.5rem] font-semibold text-sub">사람이 사진을 보고 넣어요</p>
           </Step>
         </div>
       </div>
-      <Step on={step >= 2} delay={0.8} className="mt-[1.6rem] flex items-center gap-[2.4rem] rounded-[1.6rem] bg-surface px-[2.4rem] py-[1.4rem] ring-1 ring-white/5">
-        <p className="shrink-0 text-[1.6rem] font-bold text-sub">노트북에 넣은 판독기</p>
-        <p className="text-[1.9rem] font-extrabold whitespace-nowrap text-sub">
+      <Step on={step >= 2} delay={0.8} className="mt-[1.6rem] flex items-center justify-between gap-[1.6rem] rounded-[1.6rem] bg-surface px-[2.4rem] py-[1.4rem] ring-1 ring-white/5">
+        <p className="shrink-0 text-[1.5rem] font-bold text-sub">노트북에 넣은 판독기</p>
+        <p className="text-[1.7rem] font-extrabold whitespace-nowrap text-sub">
           <Strike show={step >= 2} delay={1.3}>
-            처음 쓰던 Qwen3-VL 2B · 1.55GB · 사진 1장 2.93초
+            Qwen3-VL 2B · 1.55GB · 사진 1장 2.93초
           </Strike>
         </p>
         <span className="text-[2.2rem] font-extrabold text-accent">→</span>
-        <p className="text-[2.2rem] font-extrabold whitespace-nowrap">
+        <p className="text-[2rem] font-extrabold whitespace-nowrap">
           PP-OCRv6 Small · <span className="text-accent">32MB · 0.82초</span>
         </p>
       </Step>
@@ -179,7 +187,7 @@ export const OCR: SlideDef[] = [
     section: 'ocr',
     title: '읽는 방식',
     steps: 3,
-    notes: '먼저 사진에서 장비 화면을 찾고, 비스듬한 LCD는 네 모서리를 찾아 정면처럼 폅니다.\n(다음) 항목 이름 Avg와 단위 L/min을 확인한 뒤 같은 줄의 숫자 칸만 다시 잘라, 그대로, 대비를 높여서, 여백을 넓혀서 세 번 읽습니다.\n(다음) 두 번 이상 같은 값이 나오고 자릿수, 단위, 부호 검사를 통과해야 값을 넣습니다. 하나라도 엇갈리면 빈칸으로 두고 사람이 사진을 보고 넣습니다. 판독기는 처음 쓰던 큰 모델 Qwen3-VL 2B 대신 32MB짜리 PP-OCRv6 Small을 노트북에 넣었고, 사진 한 장을 0.82초에 읽습니다.',
+    notes: '먼저 사진에서 장비 화면을 찾고, 비스듬한 LCD는 네 모서리를 찾아 정면처럼 폅니다.\n(다음) 항목 이름 Avg와 단위 L/min을 확인한 뒤 같은 줄의 숫자 칸만 다시 잘라, 그대로, 대비를 높여서, 여백을 넓혀서 세 번 읽습니다.\n(다음) 세 번 중 두 번 이상 같은 값이 나오고, 그 값의 자릿수, 단위, 부호까지 맞아야 넣습니다. 세 번 다 다르게 읽혔거나, 같은 값이 나왔어도 자릿수나 단위, 부호가 틀리면 빈칸으로 두고 사람이 사진을 보고 넣습니다. 판독기는 처음 쓰던 큰 모델 Qwen3-VL 2B 대신 32MB짜리 PP-OCRv6 Small을 노트북에 넣었고, 사진 한 장을 0.82초에 읽습니다.',
     images: PIPE.flatMap((p) => p.img).map(asset),
     Component: How,
   },
