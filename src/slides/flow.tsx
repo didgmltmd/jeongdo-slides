@@ -1,86 +1,104 @@
-// 과제 2 · 유속계(홍남선 연구원님): 요청서 → 요청서 그대로 만든 첫 판이 그 자리에서 깨짐(12/11 녹음)
-// → 동일하게 방향성 수정(일곱 단계 → 사진부터 네 단계) → 최종본 → 시연. 과제 1과 같은 짜임이다.
-// 화면은 모두 실제 자료(25-123456-01-1 연암공대, 현장 사진, 풍동 CSV 6개)를 넣어 찍었다. 지어낸 자료는 쓰지 않는다.
-// 요청서 그림은 12월 8일 받은 '유속계 자동화 프로그램 요청서' 1쪽 위쪽.
+// 과제 2 · 유속계(홍남선 연구원님): 10월에 받은 첫 과제 문서 → 첫 판(7인치 라즈베리파이 접수대)이 그 자리에서 깨짐(12/4 · 12/11 녹음)
+// → 동일하게 방향성 수정(두 번째 판 일곱 단계 → 사진부터 네 단계) → 최종본 → 시연. 과제 1과 같은 짜임이다.
+// 화면은 모두 실제 자료(연암공대 V03D-123, 현장 사진, 풍동 CSV 6개)를 넣어 찍었다. 지어낸 자료는 쓰지 않는다.
+// 문서 그림은 10월에 받은 '유속계 정도검사 업무 자동화 구상' 3쪽. 접수대 화면은 12월 4일 미팅에서 보여 드린 판이다.
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { asset } from '../config';
 import { Opener } from '../deck/Roadmap';
 import type { SlideDef, SlideProps } from '../deck/types';
-import { CountUp, EASE, Reveal } from '../ui/motion';
-import { Body, Crop, DemoStage, Heard, Kicker, Shatter, Step, Title, TurnTitle, type Mark } from './kit';
+import { Bubble, CountUp, EASE, Reveal } from '../ui/motion';
+import { Body, Crop, DemoStage, Kicker, Shatter, Step, Title, TurnTitle } from './kit';
 
 function Open() {
   return <Opener section="flow" title="유속계" sub="두 번째로, 홍남선 연구원님의 과제를 말씀드리겠습니다" />;
 }
 
-/** 요청서 그림 위 표시(그림 크기에 대한 백분율). 1 = 순서도 여섯 칸, 2 = 발행 · 확인 후 잠금 */
-const REQ_MARKS: Mark[] = [
-  { n: 1, x: 1.6, y: 72.8, w: 81.3, h: 15 },
-  { n: 2, x: 83, y: 72.8, w: 15.6, h: 15 },
+/** 첫 문서에 적힌 업무 다섯 단계와, 단계마다 맡기신 일 */
+const BRIEF = [
+  { t: '제출서류 확인', m: '기록부 QR로 장비 정보 불러오기' },
+  { t: '장비구조 확인 · 사진 촬영', m: '현장 일치 판정 · 기준정보 표시' },
+  { t: '장비 설치 · 시험', m: '시험자가 직접 · CSV 6개 생성', manual: true },
+  { t: '시험데이터 · 사진 정리', m: 'CSV 6개 자동 계산 · 적합 판정' },
+  { t: '성적서 작성 · 시스템 입력', m: '성적서 · Claydox 엑셀 만들기' },
 ];
 
-/** 요청: 12월 8일 받은 요청서 실물. 순서도는 기기 준비부터 발행 · 잠금까지 여섯 단계 */
+/** 요청: 10월에 받은 첫 문서 실물(3쪽). 업무 다섯 단계 → (다음) 단계마다 맡기신 자동화 */
 function Ask({ step }: SlideProps) {
-  const marked = step >= 1;
+  const auto = step >= 1;
   return (
     <Body tight className="flex flex-col">
       <div className="flex items-end justify-between gap-[3rem]">
-        <Title text="요청서에는 *발행까지 여섯 단계*가 적혀 있었습니다" className="text-[3.8rem]" />
+        <Title text="처음 받은 과제는 *QR로 시작하는 다섯 단계*였습니다" className="text-[3.8rem]" />
         <Reveal delay={0.7} className="mb-[0.5rem] shrink-0 rounded-full bg-surface px-[1.8rem] py-[0.8rem] ring-1 ring-white/5">
-          <span className="text-[1.6rem] font-extrabold">12월 8일 · 요청서</span>
-          <span className="ml-[1rem] text-[1.5rem] font-bold text-sub">실물 1쪽</span>
+          <span className="text-[1.6rem] font-extrabold">10월 · 첫 과제 문서</span>
+          <span className="ml-[1rem] text-[1.5rem] font-bold text-sub">실물 3쪽</span>
         </Reveal>
       </div>
-      <Step on delay={0.25} className="relative mx-auto mt-[2rem] h-[42rem] overflow-hidden rounded-[1.2rem] bg-white shadow-[0_3rem_6rem_-1.5rem_rgb(0_0_0/0.7)] ring-1 ring-white/10" y={30}>
-        <div className="relative h-full" style={{ aspectRatio: '1210 / 700' }}>
-          <img src={asset('real/flow_request.jpg')} alt="유속계 자동화 프로그램 요청서 1쪽: 전체 흐름 네 줄과 프로그램 순서도 여섯 칸" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
-          <div data-overlay className="absolute inset-0">
-            <AnimatePresence>
-              {marked &&
-                REQ_MARKS.map((m, i) => (
-                  <motion.span
-                    key={m.n}
-                    className="absolute rounded-[0.6rem] ring-[0.3rem] ring-accent"
-                    style={{ left: `${m.x}%`, top: `${m.y}%`, width: `${m.w}%`, height: `${m.h}%`, background: 'color-mix(in oklab, var(--accent) 10%, transparent)' }}
-                    initial={{ opacity: 0, scale: 1.08 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.5, ease: EASE, delay: 0.2 + i * 0.35 }}
-                  >
-                    <span className="absolute -top-[1.3rem] -left-[1.3rem] flex h-[2.6rem] w-[2.6rem] items-center justify-center rounded-full bg-accent text-[1.4rem] font-extrabold text-night shadow-[0_0.4rem_1rem_rgb(0_0_0/0.4)]">{m.n}</span>
-                  </motion.span>
-                ))}
-            </AnimatePresence>
-          </div>
+      <div className="mt-[2rem] grid flex-1 grid-cols-[34rem_1fr] items-center gap-[2.6rem]">
+        {/* 세 쪽을 겹쳐 놓은 실물. 맨 앞이 1쪽 */}
+        <div data-overlay className="relative h-[42rem]">
+          {[3, 2, 1].map((n, i) => (
+            <motion.img
+              key={n}
+              src={asset(`real/flow_brief${n}.jpg`)}
+              alt={`유속계 정도검사 업무 자동화 구상 ${n}쪽`}
+              className="absolute top-0 left-0 h-[42rem] w-auto rounded-[0.6rem] shadow-[0_1.4rem_3rem_-0.6rem_rgb(0_0_0/0.7)]"
+              style={{ transformOrigin: 'bottom left' }}
+              initial={{ opacity: 0, x: 0, y: 40, scale: 1 }}
+              animate={{ opacity: n === 1 ? 1 : 0.75, x: `${(n - 1) * 7}%`, y: 0, scale: 1 - (n - 1) * 0.035 }}
+              transition={{ duration: 0.7, ease: EASE, delay: 0.25 + i * 0.12 }}
+              draggable={false}
+            />
+          ))}
         </div>
-      </Step>
+        <div className="flex h-[42rem] flex-col justify-between">
+          <div className="grid grid-cols-[1fr_1fr] gap-[1.6rem] px-[0.4rem] text-[1.6rem] font-extrabold">
+            <p className="text-sub">하시는 일</p>
+            <Step on={auto} y={0}>
+              <p className="text-accent">맡겨 주신 자동화</p>
+            </Step>
+          </div>
+          {BRIEF.map((b, i) => (
+            <div key={b.t} className="grid grid-cols-[1fr_1fr] gap-[1.6rem]">
+              <Step on delay={0.45 + i * 0.1} x={30} y={0} className="flex h-[7rem] items-center gap-[1.3rem] rounded-[1.3rem] bg-surface px-[1.6rem] ring-1 ring-white/5">
+                <span className="text-[2rem] font-extrabold text-accent tabular-nums">{i + 1}</span>
+                <p className="text-[1.95rem] font-extrabold tracking-[-0.02em] whitespace-nowrap">{b.t}</p>
+              </Step>
+              <Step on={auto} delay={0.1 + i * 0.12} x={-20} y={0} className={`flex h-[7rem] items-center rounded-[1.3rem] px-[1.6rem] ring-1 ${b.manual ? 'bg-transparent text-sub ring-white/15' : 'bg-accent/12 ring-accent/45'}`}>
+                <p className="text-[1.8rem] font-extrabold tracking-[-0.02em] whitespace-nowrap">{b.m}</p>
+              </Step>
+            </div>
+          ))}
+        </div>
+      </div>
     </Body>
   );
 }
 
+/** 첫 판: 라즈베리파이 7인치 접수대(800×480). 테두리는 화면 크기를 알 수 있게 두른 것 */
 const F1 = [
-  { src: 'old/f1_open.jpg', alt: '처음 판 유속계: 왼쪽 일곱 단계와 접수번호 입력', cap: '일곱 단계 · 접수번호를 넣어야 시작', impact: [0.86, 0.45] as [number, number] },
-  { src: 'old/f1_photo.jpg', alt: '처음 판 유속계: 네 번째 단계의 사진 촬영', cap: '사진은 네 번째 단계에서', impact: [0.14, 0.45] as [number, number] },
+  { src: 'old/pi_search.webp', alt: '첫 판 유속계: 7인치 접수대에서 초성으로 기기를 찾는 화면', cap: '7인치 접수대 · 기기 찾기', impact: [0.86, 0.45] as [number, number] },
+  { src: 'old/pi_docs.webp', alt: '첫 판 유속계: 7인치 접수대에서 서류를 한 칸씩 대조하는 화면', cap: '7인치 접수대 · 서류 대조', impact: [0.14, 0.45] as [number, number] },
 ];
 
-/** 요청서 순서도를 그대로 옮긴 첫 판 → 그 자리에서 깨지고, 녹음에서 다시 들은 말이 남는다 */
+/** 라즈베리파이 첫 판 → 그 자리에서 깨지고, 두 미팅에서 들은 말이 남는다 */
 function First({ step }: SlideProps) {
   const broken = step >= 1;
   return (
     <Body tight className="flex flex-col">
       <TurnTitle
         on={broken}
-        before={{ k: '첫 판 · 요청서 그대로', t: '유속계도 처음에는 *요청서 그대로 만들었습니다*' }}
-        after={{ k: '12월 11일 · 미팅 녹음을 다시 들어 보니', t: '하지만 이것도 *연구원님이 원하신 것이 아니었습니다*' }}
+        before={{ k: '11월 · 첫 판', t: '유속계의 첫 판은 *7인치 라즈베리파이*였습니다' }}
+        after={{ k: '12월 4일 · 12월 11일 미팅', t: '하지만 이것도 *연구원님이 원하신 것이 아니었습니다*' }}
       />
       <div className="relative mt-[2.4rem] flex-1">
         <div className="grid grid-cols-2 gap-[2.4rem]">
           {F1.map((f, i) => (
             <div key={f.src}>
               <Step on delay={0.3 + i * 0.15}>
-                <Shatter src={f.src} alt={f.alt} broken={broken} impact={f.impact} />
+                <Shatter src={f.src} alt={f.alt} broken={broken} impact={f.impact} ratio={1780 / 1140} />
               </Step>
               <motion.p className="mt-[0.9rem] text-[1.7rem] font-bold text-sub" initial={{ opacity: 0 }} animate={{ opacity: broken ? 0 : 1 }} transition={{ duration: 0.4, delay: broken ? 0 : 0.6 }}>
                 {f.cap}
@@ -88,10 +106,9 @@ function First({ step }: SlideProps) {
             </div>
           ))}
         </div>
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center pb-[8rem]">
-          <Heard show={broken} delay={1.6} className="w-[62rem]">
-            장비가 왔어요. 설치를 해요. <span className="text-accent">설치를 하면서 증명서 사진 찍고, 전체 외관 사진 찍고</span> …
-          </Heard>
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-center gap-[2.2rem] px-[17rem] pb-[4rem]">
+          <Bubble name="연구원님" text="큰 화면이 좋은데 너무 작아." show={broken} delay={1.6} />
+          <Bubble name="연구원님" text="이거 켜고 저거 켜고, 번거롭잖아요." show={broken} delay={2.3} />
         </div>
       </div>
     </Body>
@@ -153,7 +170,7 @@ function Turn() {
         <Title text="시료채취와 동일하게 *방향성을 수정해 다시 만들었습니다*" className="text-[3.8rem]" />
       </div>
       <Step on delay={0.4} className="mt-[2rem] flex h-[7rem] shrink-0 items-center gap-[2.4rem] rounded-[1.6rem] bg-surface px-[2.4rem] ring-1 ring-white/5">
-        <p className="w-[19rem] shrink-0 text-[1.7rem] font-bold text-sub">{fixed ? '사진부터 · 네 단계' : '요청서 그대로 · 일곱 단계'}</p>
+        <p className="w-[19rem] shrink-0 text-[1.7rem] font-bold text-sub">{fixed ? '최종본 · 네 단계' : '두 번째 판 · 일곱 단계'}</p>
         <Squash on={fixed} />
       </Step>
       <div className="mt-[2rem] grid grid-cols-3 gap-[2rem]">
@@ -433,7 +450,7 @@ function Final({ step }: SlideProps) {
   const at = Math.min(step, RUNS.length - 1);
   return (
     <Body tight className="flex flex-col">
-      <Title text="유속계도 *연구원님이 말씀하신 순서 그대로* 움직입니다" className="text-[3.8rem]" />
+      <Title text="유속계도 *원하시는 형식의 프로그램*으로 완성했습니다" className="text-[3.8rem]" />
       <div className="mt-[1.8rem] grid min-h-0 flex-1 grid-cols-[72rem_1fr] items-start gap-[2.4rem]">
         <div>
           <Step on delay={0.2}>
@@ -497,8 +514,8 @@ export const FLOW: SlideDef[] = [
     title: '요청',
     stage: 'ask',
     steps: 2,
-    notes: '유속계는 홍남선 연구원님께서 12월 8일 요청서를 보내 주셨습니다. 실제 요청서입니다. 기기번호로 과거 기록을 불러오고, 접수번호를 넣고, 풍동 결과 파일을 폴더에 넣으면 계산 · 판정해서 성적서와 시험일지에 넣는 흐름입니다.\n(다음) 순서도는 기기 준비, 기기 찾기, 시험 열기, 확인 · 사진, 서류 만들기, 그리고 확인 후 잠그는 발행까지 여섯 단계였습니다. 고칠 때는 사유를 적고 2차 판을 만듭니다.',
-    images: [asset('real/flow_request.jpg')],
+    notes: '유속계는 10월에 홍남선 연구원님 과제로 받은 이 문서에서 시작했습니다. 업무는 다섯 단계입니다. 제출서류를 확인하고, 장비 구조를 보며 사진을 찍고, 풍동에 설치해 시험하고, 데이터를 정리하고, 성적서를 쓰고 시스템에 입력합니다.\n(다음) 이 가운데 시험만 직접 하시고, 나머지를 자동화하는 것이 과제였습니다. 기록부 QR을 스캔하면 장비 정보가 나오고, 그 정보가 성적서와 시스템 입력까지 이어지는 구상이었습니다. 저희가 다시 여쭤봤을 때는 바코드든 QR이든 방식은 상관없다고 답해 주셨습니다.',
+    images: [1, 2, 3].map((n) => asset(`real/flow_brief${n}.jpg`)),
     Component: Ask,
   },
   {
@@ -507,7 +524,7 @@ export const FLOW: SlideDef[] = [
     title: '처음 만든 것',
     stage: 'first',
     steps: 2,
-    notes: '유속계도 처음엔 이렇게 만들었습니다. 요청서 순서도를 그대로 옮긴 일곱 단계이고, 접수번호를 넣어야 시험이 시작되고, 사진은 네 번째 단계에서 찍었습니다.\n(다음) 하지만 이것도 아니었습니다. 12월 11일 미팅 녹음을 다시 들어 보니, 연구원님께서는 장비가 오면 설치하면서 증명서 사진과 전체 외관 사진부터 찍는다고 하셨습니다.',
+    notes: '그래서 처음에는 라즈베리파이로 만들었습니다. 시험실에서 인터넷 없이 쓰셔야 하니, 7인치 화면 하나를 접수대로 세워 두고 지난 기기를 찾고 서류를 한 칸씩 맞춰 보는 방식이었습니다. 12월 4일 미팅에서 직접 보여 드린 화면입니다.\n(다음) 하지만 이것도 아니었습니다. 12월 4일에는 화면이 너무 작다고 하셨고, 12월 11일에는 이거 켜고 저거 켜고 하면 번거롭다, 하나로 합쳐 달라고 하셨습니다.',
     images: F1.map((f) => asset(f.src)),
     Component: First,
   },
@@ -517,7 +534,7 @@ export const FLOW: SlideDef[] = [
     title: '방향성 수정',
     stage: 'fix',
     steps: 1,
-    notes: '그래서 시료채취와 동일하게, 방향성을 수정해서 재작업했습니다. 일곱 단계를 사진부터 시작하는 네 단계로 줄였습니다. 사진, 기기 정보, 풍동 결과, 서류입니다. 그리고 하나의 프로그램이 시험 시작부터 다 하도록 노트북 한 대에 합쳤고, 사진은 웹캠으로 화면 안에서 바로 찍고, 서류 네 개가 나오면 끝나게 했습니다. 요청서에 있던 발행 · 잠금은 뺐습니다.',
+    notes: '그래서 시료채취와 동일하게, 방향성을 수정해서 재작업했습니다. 라즈베리파이 다음에는 12월 8일에 받은 요청서대로 일곱 단계짜리 두 번째 판을 만들었는데, 녹음을 다시 듣고 그 일곱 단계를 사진부터 시작하는 네 단계로 줄였습니다. 사진, 기기 정보, 풍동 결과, 서류입니다. 그리고 하나의 프로그램이 시험 시작부터 다 하도록 노트북 한 대에 합쳤고, 사진은 웹캠으로 화면 안에서 바로 찍고, 서류 네 개가 나오면 끝나게 했습니다. 요청서에 있던 발행 · 잠금은 뺐습니다.',
     images: TURNS.map((x) => asset(x.src)),
     Component: Turn,
   },
