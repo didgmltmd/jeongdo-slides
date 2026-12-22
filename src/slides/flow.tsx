@@ -106,9 +106,9 @@ function First({ step }: SlideProps) {
             </div>
           ))}
         </div>
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-center gap-[2.2rem] px-[17rem] pb-[4rem]">
-          <Bubble name="연구원님" text="큰 화면이 좋은데 너무 작아." show={broken} delay={1.6} />
-          <Bubble name="연구원님" text="이거 켜고 저거 켜고, 번거롭잖아요." show={broken} delay={2.3} />
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-center gap-[2.2rem] px-[10rem] pb-[4rem]">
+          <Bubble name="연구원님" text="하나로 합쳐서, 하나의 프로그램이 시험 시작부터 다 하고 싶거든요." show={broken} delay={1.6} />
+          <Bubble name="연구원님" text="사진을 찍고 … 바로 옆에 있어가지고 … 확인하고 있으면 딱 좋겠어요." show={broken} delay={2.3} />
         </div>
       </div>
     </Body>
@@ -151,7 +151,7 @@ function Squash({ on }: { on: boolean }) {
 
 /** 바꾼 것 셋. 그림은 최종판 화면의 해당 부분(원본 1600×900 픽셀 기준으로 자름) */
 const TURNS = [
-  { t: '노트북 한 대 · 프로그램 하나', q: '하나의 프로그램이 시험 시작부터 다', src: 'flow/i5_filled.jpg', rect: { x: 0, y: 0, w: 1600, h: 900 } },
+  { t: '노트북 한 대 · 프로그램 하나', q: '이거 켜고 저거 켜고, 번거롭잖아요', src: 'flow/i5_filled.jpg', rect: { x: 0, y: 0, w: 1600, h: 900 } },
   { t: '웹캠으로, 화면 안에서 바로', q: '물리적으로 연결해서 바로바로 찍고 싶거든요', src: 'flow/p1_live.jpg', rect: { x: 440, y: 122, w: 1160, h: 652 } },
   { t: '서류 네 개가 나오면 끝', q: '그게 완성되면 끝인 거예요', src: 'flow/d2_report.jpg', rect: { x: 180, y: 112, w: 1412, h: 794 } },
 ];
@@ -524,7 +524,7 @@ export const FLOW: SlideDef[] = [
     title: '처음 만든 것',
     stage: 'first',
     steps: 2,
-    notes: '그래서 처음에는 라즈베리파이로 만들었습니다. 시험실에서 인터넷 없이 쓰셔야 하니, 7인치 화면 하나를 접수대로 세워 두고 지난 기기를 찾고 서류를 한 칸씩 맞춰 보는 방식이었습니다. 12월 4일 미팅에서 직접 보여 드린 화면입니다.\n(다음) 하지만 이것도 아니었습니다. 12월 4일에는 화면이 너무 작다고 하셨고, 12월 11일에는 이거 켜고 저거 켜고 하면 번거롭다, 하나로 합쳐 달라고 하셨습니다.',
+    notes: '그래서 처음에는 라즈베리파이로 만들었습니다. 시험실에서 인터넷 없이 쓰셔야 하니, 7인치 화면 하나를 접수대로 세워 두고 지난 기기를 찾고 서류를 한 칸씩 맞춰 보는 방식이었습니다. 12월 4일 미팅에서 직접 보여 드린 화면입니다.\n(다음) 하지만 이것도 아니었습니다. 시험 시작부터 끝까지 프로그램 하나로 다 할 수 있었으면 좋겠다고 하셨고, 찍은 사진을 바로 옆에 두고 같이 보면서 확인할 수 있으면 좋겠다고 하셨습니다.',
     images: F1.map((f) => asset(f.src)),
     Component: First,
   },
