@@ -223,7 +223,7 @@ function RouteVis({ kind }: { kind: (typeof ROUTE)[number]['vis'] }) {
   if (kind === 'photo') return <img src={asset('raw/p3.jpg')} alt="" className="h-full w-full object-cover" draggable={false} />;
   if (kind === 'loop') return <span className="text-[1.7rem] font-extrabold text-accent">↻ 2번 장비</span>;
   return (
-    <div className="grid w-[10.4rem] grid-cols-3 overflow-hidden rounded-[0.4rem] bg-white text-center text-[1.2rem] font-bold text-night">
+    <div className="grid w-[12.4rem] grid-cols-[1fr_1.35fr_1fr] overflow-hidden rounded-[0.4rem] bg-white text-center text-[1.2rem] font-bold text-night">
       {['1번', '1.0306', '적합', '2번', '1.0285', '적합'].map((c, i) => (
         <span key={i} className={`border-[#c9d1d9] py-[0.2rem] ${i % 3 < 2 ? 'border-r' : ''} ${i < 3 ? 'border-b bg-[#e6f4ea]' : ''}`}>
           {c}

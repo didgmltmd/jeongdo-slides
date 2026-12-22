@@ -5,6 +5,7 @@
 //  - 안전 여백(판 가장자리 2rem) 밖으로 나간 글자·그림: 프로젝터가 가장자리를 잘라도 보이게
 //  - 머리글·단계 띠·쪽 번호와 겹친 본문(글자 · 그림 · 바탕색 있는 상자)
 //  - 상자에 잘린 글자(줄임표, 줄 수 제한, 높이 넘침)
+//  - 자기를 담은 카드 밖으로 삐져나온 글자
 //  - 강조 표기(*)가 글자로 새어 나온 곳
 //  - 1.2rem보다 작은 글자 중 일부러 작게 둔 표시(data-fine-print)가 없는 것, 그리고 1rem보다 작은 글자
 //  - 못 불러온 그림, 브라우저 오류, 실패한 요청
@@ -179,6 +180,17 @@ function measure() {
     const b = k.box;
     if (b.l < cr.left + S - 1 || b.t < cr.top + S - 1 || b.r > cr.right - S + 1 || b.b > cr.bottom - S + 1) out.outside.push(`${k.label} ${at(b)}`);
     if (k.cut) out.cut.push(k.label);
+    // 글자가 자기를 담은 카드(바탕색 있는 상자) 밖으로 삐져나오면 안 된다. 일부러 띄운 것(absolute)은 뺀다
+    if (k.img || k.el.closest('[data-overlay]')) continue;
+    for (let n = k.el; n && n !== slide; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.backgroundColor !== 'transparent' && !/[,/]\s*0\)$/.test(cs.backgroundColor)) {
+        const p = n.getBoundingClientRect();
+        if (b.l < p.left - 1 || b.r > p.right + 1 || b.t < p.top - 1 || b.b > p.bottom + 1) out.cut.push(`상자 밖으로 나감: ${k.label}`);
+        break;
+      }
+      if (cs.position === 'absolute' || cs.position === 'fixed') break;
+    }
   }
   for (const el of slide.querySelectorAll('.truncate, [class*="line-clamp"]')) {
     if (hidden(el)) continue;
