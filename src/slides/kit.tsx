@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { asset, pub } from '../config';
-import { EASE, parseAccent } from '../ui/motion';
+import { EASE, SwapImage, parseAccent } from '../ui/motion';
 
 const NBSP = String.fromCharCode(160);
 
@@ -170,19 +170,7 @@ export function Shot({
 }) {
   return (
     <div className={`relative overflow-hidden rounded-[1.2rem] bg-[#0b1a2b] shadow-[0_3rem_6rem_-1.5rem_rgb(0_0_0/0.7)] ring-1 ring-white/10 ${className}`} style={{ aspectRatio: '16 / 9' }}>
-      <AnimatePresence initial={false}>
-        <motion.img
-          key={src}
-          src={asset(src)}
-          alt={alt}
-          draggable={false}
-          className="absolute inset-0 h-full w-full object-cover"
-          initial={{ opacity: 0, scale: 1.02 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: EASE }}
-        />
-      </AnimatePresence>
+      <SwapImage src={asset(src)} alt={alt} />
       <div data-overlay className="absolute inset-0">
         <AnimatePresence>
           {showMarks &&
@@ -502,19 +490,7 @@ export function Operate({ screens, at, className = '' }: { screens: OpScreen[]; 
   const target = screens[shown]?.click ?? screens[shown - 1]?.click ?? [50, 60];
   return (
     <div className={`relative overflow-hidden rounded-[1.2rem] bg-[#0b1a2b] shadow-[0_3rem_6rem_-1.5rem_rgb(0_0_0/0.7)] ring-1 ring-white/10 ${className}`} style={{ aspectRatio: '16 / 9' }}>
-      <AnimatePresence initial={false}>
-        <motion.img
-          key={screens[shown].img}
-          src={asset(screens[shown].img)}
-          alt={screens[shown].alt}
-          draggable={false}
-          className="absolute inset-0 h-full w-full object-cover"
-          initial={{ opacity: 0, scale: 1.015 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.45, ease: EASE }}
-        />
-      </AnimatePresence>
+      <SwapImage src={asset(screens[shown].img)} alt={screens[shown].alt} />
       <div data-overlay className="pointer-events-none absolute inset-0">
         {click && (
           <motion.span

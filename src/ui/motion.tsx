@@ -1,7 +1,7 @@
 // 슬라이드 전체가 같은 움직임 결로 이어지도록 쓰는 공용 애니메이션 부품.
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { AnimatePresence, animate, motion } from 'motion/react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { animate, motion } from 'motion/react';
 
 /** 빠르게 나와 부드럽게 멈춘다 */
 export const EASE = [0.22, 1, 0.36, 1] as const;
@@ -165,6 +165,62 @@ export function Strike({ show, delay = 0, children, className = '' }: { show: bo
   );
 }
 
+/**
+ * 같은 틀 안에서 그림을 바꾼다. 이전 그림을 그대로 깔아 두고, 새 그림을 다 풀어낸(decode) 뒤 위에서 덮는다.
+ * 이전 그림이 먼저 사라지거나 함께 옅어지면 뒤의 어두운 바탕이 비쳐 검게 깜빡이므로, 다 덮은 뒤에만 치운다.
+ */
+export function SwapImage({ src, alt, className = 'object-cover', duration = 0.4 }: { src: string; alt: string; className?: string; duration?: number }) {
+  const [layers, setLayers] = useState([{ id: 0, src }]);
+  const top = layers[layers.length - 1];
+  // 그리는 중에 바로 얹는다(한 박자 늦으면 위에 얹힌 표시와 어긋난다)
+  if (top.src !== src) setLayers([...layers, { id: top.id + 1, src }]);
+  return (
+    <>
+      {layers.map((l) => (
+        <SwapLayer
+          key={l.id}
+          src={l.src}
+          alt={l.id === top.id ? alt : ''}
+          className={className}
+          duration={duration}
+          first={l.id === 0}
+          onCovered={() => setLayers((all) => all.filter((x) => x.id >= l.id))}
+        />
+      ))}
+    </>
+  );
+}
+
+function SwapLayer({ src, alt, className, duration, first, onCovered }: { src: string; alt: string; className: string; duration: number; first: boolean; onCovered: () => void }) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [ready, setReady] = useState(first);
+  useEffect(() => {
+    if (first) return;
+    let alive = true;
+    const show = () => alive && setReady(true);
+    ref.current?.decode().then(show, show);
+    const late = window.setTimeout(show, 1500); // 그림이 끝내 안 풀려도 멈춰 있지 않게
+    return () => {
+      alive = false;
+      window.clearTimeout(late);
+    };
+  }, [first]);
+  return (
+    <motion.img
+      ref={ref}
+      src={src}
+      alt={alt}
+      decoding="sync"
+      draggable={false}
+      className={`absolute inset-0 h-full w-full ${className}`}
+      initial={{ opacity: first ? 1 : 0 }}
+      animate={{ opacity: ready ? 1 : 0 }}
+      transition={{ duration, ease: 'easeInOut' }}
+      onAnimationComplete={() => ready && onCovered()}
+    />
+  );
+}
+
 /** 휴대폰 틀. 틀은 그대로 두고 안의 화면만 바뀐다 */
 export function Phone({ src, alt, className = '', ratio = 9 / 19.5 }: { src: string; alt: string; className?: string; ratio?: number }) {
   return (
@@ -173,19 +229,7 @@ export function Phone({ src, alt, className = '', ratio = 9 / 19.5 }: { src: str
       style={{ aspectRatio: `${ratio}` }}
     >
       <div className="relative h-full w-full overflow-hidden rounded-[2.5rem] bg-black">
-        <AnimatePresence initial={false}>
-          <motion.img
-            key={src}
-            src={src}
-            alt={alt}
-            draggable={false}
-            className="absolute inset-0 h-full w-full object-cover object-top"
-            initial={{ opacity: 0, scale: 1.05 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.7, ease: EASE }}
-          />
-        </AnimatePresence>
+        <SwapImage src={src} alt={alt} className="object-cover object-top" />
       </div>
     </div>
   );
@@ -218,19 +262,7 @@ export function Browser({
         </span>
       </div>
       <div className="relative bg-white" style={{ aspectRatio: `${ratio}` }}>
-        <AnimatePresence initial={false}>
-          <motion.img
-            key={src}
-            src={src}
-            alt={alt}
-            draggable={false}
-            className={`absolute inset-0 h-full w-full ${fit === 'cover' ? 'object-cover object-top' : 'object-contain'}`}
-            initial={{ opacity: 0, scale: 1.03 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.7, ease: EASE }}
-          />
-        </AnimatePresence>
+        <SwapImage src={src} alt={alt} className={fit === 'cover' ? 'object-cover object-top' : 'object-contain'} />
       </div>
     </div>
   );

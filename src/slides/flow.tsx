@@ -8,7 +8,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { asset } from '../config';
 import { Opener } from '../deck/Roadmap';
 import type { SlideDef, SlideProps } from '../deck/types';
-import { Bubble, CountUp, EASE, Reveal } from '../ui/motion';
+import { Bubble, CountUp, EASE, Reveal, SwapImage } from '../ui/motion';
 import { Body, Crop, DemoStage, Kicker, Shatter, Step, Title, TurnTitle } from './kit';
 
 function Open() {
@@ -333,9 +333,7 @@ function Play({ at }: { at: number }) {
   const isCsv = now.run === 2;
   return (
     <div className="relative overflow-hidden rounded-[1.2rem] bg-[#0b1a2b] shadow-[0_3rem_6rem_-1.5rem_rgb(0_0_0/0.7)] ring-1 ring-white/10" style={{ aspectRatio: '16 / 9' }}>
-      <AnimatePresence initial={false}>
-        <motion.img key={frame.img} src={asset(frame.img)} alt={run.alt} draggable={false} className="absolute inset-0 h-full w-full object-cover" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 1, transition: { duration: 0.35 } }} transition={{ duration: 0.28, ease: 'linear' }} />
-      </AnimatePresence>
+      <SwapImage src={asset(frame.img)} alt={run.alt} duration={0.35} />
       <div data-overlay className="pointer-events-none absolute inset-0">
         {run.shot && now.i > 0 && <motion.div key={`f${now.i}`} className="absolute bg-white" style={{ left: '27.5%', top: '10.4%', width: '72.5%', height: '79.3%' }} initial={{ opacity: 0.85 }} animate={{ opacity: 0 }} transition={{ duration: 0.4 }} />}
         <AnimatePresence>{isCsv && <CsvDrop key="csv" landed={now.i} />}</AnimatePresence>
@@ -473,8 +471,8 @@ function Final({ step }: SlideProps) {
             ))}
           </div>
           <div className="relative">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={at} className="rounded-[1.6rem] bg-surface p-[1.5rem] ring-1 ring-white/5" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35, ease: EASE }}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div key={at} className="rounded-[1.6rem] bg-surface p-[1.5rem] ring-1 ring-white/5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: EASE }}>
                 <StageDetail at={at} />
               </motion.div>
             </AnimatePresence>
