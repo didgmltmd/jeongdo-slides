@@ -1,5 +1,5 @@
 // 과제 1 · 판독 연구: 시연에서 본 판독이 어떻게 틀리지 않게 됐나 — 핵심 두 장(읽는 방식 · 실제 자료로 잰 결과)
-// 숫자 출처: 실사진 LCD 평가(12/14 장비 4종 648장 · 600칸, 앱 판독 경로), 로컬판 인계 검증(12/16~17 · 기록부 9쪽 · 반례 63건)
+// 숫자 출처: 실사진 LCD 평가(12/14 장비 4종 648장 · 600칸, 앱 판독 경로), 로컬판 인계 검증(12/16~17 · 기록부 9쪽 · 합성 화면 63건)
 
 import { motion } from 'motion/react';
 import { asset } from '../config';
@@ -19,11 +19,11 @@ const PIPE = [
   { t: '세 번 읽기', s: '그대로 · 대비 · 여백', img: ['ocr/v_raw.png', 'ocr/v_con.png', 'ocr/v_pad.png'] },
 ];
 
-/** 읽는 방식: 사진 → 펴기 → 숫자 칸 → 세 번 읽기 → 두 번 이상 같고 검사도 통과하면 넣고, 아니면 빈칸. 아래 띠는 노트북에 넣은 판독기 */
+/** 읽는 방식: 사진 → 펴기 → 숫자 칸 → 세 번 읽기 → 읽힌 값이 모두 같고(두 번 이상) 검사도 통과하면 넣고, 아니면 빈칸(인계본 reading/lcd.py _consensus). 아래 띠는 노트북에 넣은 판독기 */
 function How({ step }: SlideProps) {
   return (
     <Body className="flex flex-col">
-      <Title text="세 번 읽어 *두 번 이상 같을 때만* 값을 넣습니다" className="text-[4.4rem]" />
+      <Title text="세 번 읽어 *하나라도 다르면* 넣지 않습니다" className="text-[4.4rem]" />
       <div className="mt-auto grid grid-cols-[repeat(4,1fr)_1.1fr] items-stretch gap-[1.4rem]">
         {PIPE.map((p, i) => {
           const on = step >= (i < 2 ? 0 : 1);
@@ -54,7 +54,7 @@ function How({ step }: SlideProps) {
         <div className="flex flex-col gap-[1.4rem]">
           <Step on={step >= 2} delay={0.2} className="flex flex-1 flex-col rounded-[1.8rem] bg-ok/10 p-[1.8rem] ring-1 ring-ok/40">
             <p className="text-[1.6rem] leading-[1.35] font-bold text-ok">
-              세 번 중 두 번 이상 같고
+              읽힌 값이 모두 같고
               <br />
               단위 · 부호까지 맞으면
             </p>
@@ -63,7 +63,7 @@ function How({ step }: SlideProps) {
           </Step>
           <Step on={step >= 2} delay={0.45} className="flex flex-1 flex-col rounded-[1.8rem] bg-x/10 p-[1.8rem] ring-1 ring-x/40">
             <p className="text-[1.6rem] leading-[1.35] font-bold text-x">
-              세 번 다 다르거나
+              하나라도 다르거나
               <br />
               단위 · 부호가 틀리면
             </p>
@@ -90,12 +90,12 @@ function How({ step }: SlideProps) {
 
 const PROOF = [
   { t: 'LCD 실사진', s: '장비 4종 · 648장 · 600칸', auto: 429, total: 600, autoLabel: '자동 입력', restLabel: '사람 확인' },
-  { t: '일부러 섞은 반례', s: '부호 · 단위 · 다른 줄 63건', auto: 23, total: 63, autoLabel: '자동 입력', restLabel: '멈춤', note: '처음엔 틀린 값 9건 → 고친 뒤 0' },
+  { t: '직접 만든 함정 화면', s: '부호 · 단위 · 다른 줄 63건', auto: 23, total: 63, autoLabel: '자동 입력', restLabel: '멈춤', note: '처음엔 틀린 값 9건 → 고친 뒤 0' },
 ] as const;
 
 const RECORD = ['제조번호', '취득일', '최초 검사일', '직전 검사일'];
 
-/** 실제 자료로 잰 결과: LCD 실사진 · 기록부 실제 스캔 · 반례. 셋 다 자동으로 넣은 값 중 틀린 값은 0 */
+/** 실제 자료로 잰 결과: LCD 실사진 · 기록부 실제 스캔 · 직접 만든 합성 화면. 셋 다 자동으로 넣은 값 중 틀린 값은 0 */
 function Proof({ step }: SlideProps) {
   return (
     <Body className="flex flex-col">
@@ -141,7 +141,7 @@ function Proof({ step }: SlideProps) {
         </Step>
       </div>
       <motion.p data-fine-print className="mt-[1.2rem] text-[1.3rem] leading-[1.5] font-semibold text-faint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}>
-        실사진 정답은 사람이 눈으로 읽은 값 · 기록부 9쪽은 같은 견본으로 보완한 뒤 다시 잰 값이라, 현장 사진으로 계속 확인합니다
+        실사진 정답은 사람이 눈으로 읽은 값 · 기록부 9쪽은 같은 견본으로 보완한 뒤 다시 잰 값이라, 현장 사진으로 계속 확인합니다 · 함정 화면은 실제 사진이 아닌 합성 그림
       </motion.p>
     </Body>
   );
@@ -187,7 +187,7 @@ export const OCR: SlideDef[] = [
     section: 'ocr',
     title: '읽는 방식',
     steps: 3,
-    notes: '먼저 사진에서 장비 화면을 찾고, 비스듬한 LCD는 네 모서리를 찾아 정면처럼 폅니다.\n(다음) 항목 이름 Avg와 단위 L/min을 확인한 뒤 같은 줄의 숫자 칸만 다시 잘라, 그대로, 대비를 높여서, 여백을 넓혀서 세 번 읽습니다.\n(다음) 세 번 중 두 번 이상 같은 값이 나오고, 그 값의 자릿수, 단위, 부호까지 맞아야 넣습니다. 세 번 다 다르게 읽혔거나, 같은 값이 나왔어도 자릿수나 단위, 부호가 틀리면 빈칸으로 두고 사람이 사진을 보고 넣습니다. 판독기는 처음 쓰던 큰 모델 Qwen3-VL 2B 대신 32MB짜리 PP-OCRv6 Small을 노트북에 넣었고, 사진 한 장을 0.82초에 읽습니다.',
+    notes: '먼저 사진에서 장비 화면을 찾고, 비스듬한 LCD는 네 모서리를 찾아 정면처럼 폅니다.\n(다음) 항목 이름 Avg와 단위 L/min을 확인한 뒤 같은 줄의 숫자 칸만 다시 잘라, 그대로, 대비를 높여서, 여백을 넓혀서 세 번 읽습니다.\n(다음) 또렷하게 읽힌 값이 두 번 이상이고 모두 같아야 하고, 자릿수, 단위, 부호까지 맞아야 넣습니다. 두 번이 같아도 나머지 한 번이 다른 값으로 읽히면 넣지 않습니다. 빈칸으로 두고 사람이 사진을 보고 넣습니다. 판독기는 처음 쓰던 큰 모델 Qwen3-VL 2B 대신 32MB짜리 PP-OCRv6 Small을 노트북에 넣었고, 사진 한 장을 0.82초에 읽습니다.',
     images: PIPE.flatMap((p) => p.img).map(asset),
     Component: How,
   },
@@ -196,7 +196,7 @@ export const OCR: SlideDef[] = [
     section: 'ocr',
     title: '실제 자료로 잰 결과',
     steps: 2,
-    notes: '실제 자료로 재 봤습니다. 장비 4종의 LCD 실사진 648장, 600칸에서 원본 사진을 그대로 넣었을 때 429칸을 자동으로 넣었고, 나머지 171칸은 사람이 확인하도록 멈췄습니다. 실제 기록부 스캔 9쪽에서는 제조번호, 취득일, 최초 검사일, 직전 검사일을 9쪽 모두 맞게 읽었습니다. 부호나 단위, 다른 줄 숫자를 일부러 섞은 반례 63건에서는 처음에 틀린 값 9건이 들어갔는데, 고친 뒤에는 23건만 넣고 40건은 멈췄습니다.\n(다음) 세 경우 모두 자동으로 넣은 값 중 틀린 값은 0이었습니다. 다만 실사진 정답은 저희가 눈으로 읽은 값이고, 기록부 9쪽은 같은 견본으로 보완한 뒤 다시 잰 값이라 현장 사진으로 계속 확인하겠습니다.',
+    notes: '실제 자료로 재 봤습니다. 장비 4종의 LCD 실사진 648장, 600칸에서 원본 사진을 그대로 넣었을 때 429칸을 자동으로 넣었고, 나머지 171칸은 사람이 확인하도록 멈췄습니다. 실제 기록부 스캔 9쪽에서는 제조번호, 취득일, 최초 검사일, 직전 검사일을 9쪽 모두 맞게 읽었습니다. 그리고 실제 사진과 별도로, 부호나 단위, 다른 줄 숫자를 일부러 섞은 합성 화면 63건을 저희가 직접 만들어 시험했습니다. 여기서는 처음에 틀린 값 9건이 들어갔는데, 고친 뒤에는 23건만 넣고 40건은 멈췄습니다.\n(다음) 세 경우 모두 자동으로 넣은 값 중 틀린 값은 0이었습니다. 다만 실사진 정답은 저희가 눈으로 읽은 값이고, 기록부 9쪽은 같은 견본으로 보완한 뒤 다시 잰 값이라 현장 사진으로 계속 확인하겠습니다.',
     Component: Proof,
   },
 ];
