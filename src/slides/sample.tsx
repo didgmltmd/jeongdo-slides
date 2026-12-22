@@ -132,19 +132,19 @@ function Ask({ step }: SlideProps) {
 
 const OLD_STEPS = ['접수번호', '기록부', '장비 사진', '확인'];
 
-/** 0.1.8의 흐름: 장비 한 대마다 네 단계를 돌고, [+ 다음 장비]로 처음부터 다시. 저절로 돌아간다 */
+/** 0.1.8의 흐름: 1번 장비의 네 단계를 한 번 지나 [+ 다음 장비]에서 멈춘다(되풀이하지 않는다) */
 function Loop() {
   const [t, setT] = useState(0);
   useEffect(() => {
-    const id = window.setInterval(() => setT((v) => v + 1), 650);
-    return () => window.clearInterval(id);
-  }, []);
-  const phase = t % (OLD_STEPS.length + 1); // 마지막 한 칸은 '다음 장비'
-  const device = (Math.floor(t / (OLD_STEPS.length + 1)) % 9) + 1;
+    if (t >= OLD_STEPS.length) return;
+    const id = window.setTimeout(() => setT(t + 1), t === 0 ? 1500 : 750);
+    return () => window.clearTimeout(id);
+  }, [t]);
+  const phase = t; // 마지막 한 칸은 '다음 장비'
   return (
     <div className="flex items-center gap-[1.6rem] rounded-[1.6rem] bg-surface px-[2rem] py-[1.3rem] ring-1 ring-white/5">
       <p className="shrink-0 text-[2rem] font-extrabold whitespace-nowrap tabular-nums">
-        장비 <span className="text-accent">{device}</span> <span className="text-faint">/ 9</span>
+        장비 <span className="text-accent">1</span> <span className="text-faint">/ 9</span>
       </p>
       <div className="flex items-center gap-[0.4rem]">
         {OLD_STEPS.map((s, i) => (
@@ -441,8 +441,11 @@ function Six({ step }: SlideProps) {
   const at = Math.min(step, SIX.length - 1);
   return (
     <Body tight className="flex flex-col">
-      <Title text="최종본은 *연구원님이 말씀하신 순서 그대로* 움직입니다" className="text-[3.8rem]" />
-      <div className="mt-[1.8rem] grid min-h-0 flex-1 grid-cols-[74rem_1fr] items-start gap-[2.4rem]">
+      <Title text="그 결과, *입장 차이를 줄일 수 있었습니다*" className="text-[3.8rem]" />
+      <Reveal delay={0.5} className="mt-[0.4rem] text-[2.2rem] font-bold text-sub">
+        연구원님이 원하시는 형식의 프로그램을 만들 수 있었습니다
+      </Reveal>
+      <div className="mt-[1.5rem] grid min-h-0 flex-1 grid-cols-[70rem_1fr] items-start gap-[2.4rem]">
         <Step on delay={0.2}>
           <Operate screens={SIX} at={at} />
         </Step>
@@ -566,7 +569,7 @@ export const SAMPLE: SlideDef[] = [
     title: '최종본',
     stage: 'done',
     steps: 6,
-    notes: '그렇게 해서 최종적으로 나온 프로그램입니다. 연구원님께서 직접 정리해 주신 업무 순서가 있었고, 화면을 그 순서 그대로 만들었습니다. 모두 실제 프로그램 화면입니다. 하나: 프로그램을 실행하면 시험 목록이 나오고, 새 시험을 누릅니다.\n(다음) 둘: 접수번호와 수량을 넣습니다.\n(다음) 셋: 세부번호마다 사진 폴더를 넣습니다.\n(다음) 넷: OCR과 승인정보를 읽습니다.\n(다음) 다섯: 육안으로 검토하고 고칩니다.\n(다음) 여섯: 출력합니다.',
+    notes: '그 결과, 입장 차이를 줄일 수 있었고, 연구원님이 원하시는 형식의 프로그램을 만들 수 있었습니다. 연구원님께서 직접 정리해 주신 업무 순서가 있었고, 화면을 그 순서 그대로 만들었습니다. 모두 실제 프로그램 화면입니다. 하나: 프로그램을 실행하면 시험 목록이 나오고, 새 시험을 누릅니다.\n(다음) 둘: 접수번호와 수량을 넣습니다.\n(다음) 셋: 세부번호마다 사진 폴더를 넣습니다.\n(다음) 넷: OCR과 승인정보를 읽습니다.\n(다음) 다섯: 육안으로 검토하고 고칩니다.\n(다음) 여섯: 출력합니다.',
     images: SIX.map((s) => asset(s.img)),
     Component: Six,
   },
