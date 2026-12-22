@@ -7,12 +7,18 @@ import { Overview } from './Overview';
 import { SECTIONS } from './sections';
 import { SlideHost } from './SlideHost';
 
-/** 16:9 판을 창에 맞추고, 판 너비에 맞춰 1rem 크기를 정한다(1920px일 때 16px) */
+/**
+ * 16:9 판을 창에 맞추고, 판 너비에 맞춰 1rem 크기를 정한다(1920px일 때 16px).
+ * 아이패드에서는 100vh 가 주소 줄 뒤까지 재어져 판 아래가 잘렸다 → 실제로 보이는 높이(vh)를 바깥 상자에도 그대로 쓴다.
+ */
 function fit() {
-  const w = Math.min(window.innerWidth, (window.innerHeight * 16) / 9);
+  const vv = window.visualViewport;
+  const zoomed = vv ? Math.abs(vv.scale - 1) > 0.01 : false; // 손가락으로 확대한 동안에는 판 크기를 바꾸지 않는다
+  const vh = vv && !zoomed ? Math.min(vv.height, window.innerHeight) : window.innerHeight;
+  const w = Math.min(window.innerWidth, (vh * 16) / 9);
   const h = (w * 9) / 16;
   document.documentElement.style.fontSize = `${w / 120}px`;
-  return { w, h };
+  return { w, h, vh };
 }
 
 /** 발표자 창을 연다. 지금 위치(#/장/동작)를 그대로 넘긴다 */
@@ -44,7 +50,11 @@ export function Audience() {
   useEffect(() => {
     const onResize = () => setSize(fit());
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('resize', onResize);
+    };
   }, []);
 
   // 이미지는 처음에 미리 받아 둔다(넘길 때 빈 칸이 보이지 않게)
@@ -87,7 +97,8 @@ export function Audience() {
   const slide = deck.slides[deck.index];
   return (
     <div
-      className="flex h-screen w-screen items-center justify-center bg-night select-none"
+      className="fixed inset-x-0 top-0 flex items-center justify-center bg-night select-none"
+      style={{ height: size.vh }}
       onPointerDown={(e) => {
         if (e.pointerType !== 'mouse') swipe.current = e.clientX;
       }}
