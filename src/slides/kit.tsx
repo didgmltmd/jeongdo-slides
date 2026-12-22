@@ -440,6 +440,15 @@ export function Shatter({ src, alt, broken, impact = IMPACT, ratio = 16 / 9, cla
           transition={broken ? { duration: 1.7, times: [0, 0.22, 1], ease: ['easeOut', 'easeIn'], delay: s.delay } : { duration: 0.5, ease: EASE }}
         />
       ))}
+      {/* 깨지기 전에는 온전한 한 장이 조각을 덮는다. 조각만 맞붙여 두면 아이패드에서 이음새가 금처럼 비친다 */}
+      <motion.div
+        data-whole
+        className="absolute inset-0"
+        style={{ backgroundImage: url, backgroundSize: '100% 100%' }}
+        initial={false}
+        animate={{ opacity: broken ? 0 : 1 }}
+        transition={{ duration: 0, delay: broken ? 0 : 0.5 }}
+      />
     </div>
   );
 }
