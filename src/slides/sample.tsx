@@ -1,7 +1,8 @@
 // 과제 1 · 시료채취 · 먼지(한인규 연구원님)
-// 요청 → 처음 만든 것(11월 첫 판 · 12월 초 0.1.8) → 미팅에서 예상이 깨짐 → 만드는 쪽과 쓰는 쪽의 차이
-// → 들은 말대로 하나씩 고침 → 연구원님이 말씀하신 순서 그대로(조작 화면) → 최종본 → 시연
-// 인용은 2026-12-11 미팅 녹음 받아쓰기에서 옮겼다(소리 나는 대로 적힌 낱말만 바로잡음).
+// 요청 → 처음 만든 것(11월)이 그 자리에서 깨짐(12/4) → 개발자와 클라이언트의 입장 차이 = 주 과제 → 방향성 수정
+// → 0.1.8 을 만들고 다시 여쭤봄(12/11) → 들은 말대로 한 번 더 고침 → 최종본 → 시연
+// 깨지는 장면(Shatter)은 처음 만든 것에서 한 번만 쓴다(2026-12-22 주인 "반전을 2번 주지 말자").
+// 인용은 2026-12-04 · 12-11 미팅 녹음 받아쓰기에서 옮겼다(소리 나는 대로 적힌 낱말만 바로잡음).
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -9,61 +10,45 @@ import { asset } from '../config';
 import { Opener } from '../deck/Roadmap';
 import type { SlideDef, SlideProps } from '../deck/types';
 import { Bubble, Chip, EASE, Reveal } from '../ui/motion';
-import { Arrow, Body, DemoStage, Heard, Kicker, mk, Operate, Shatter, Step, Still, Title, type Mark, type OpScreen } from './kit';
+import { Arrow, Body, DemoStage, Kicker, mk, Operate, Shatter, Shot, Step, Still, Title, TurnTitle, type Mark, type OpScreen } from './kit';
 import { PROBLEM } from './intro';
 import { Lessons, type LessonItem } from './lesson';
 
 function Open() {
-  return <Opener section="sample" title="시료채취 · 먼지" sub="한인규 연구원님" />;
+  return <Opener section="sample" title="시료채취 · 먼지" sub="첫 번째로, 한인규 연구원님의 과제를 말씀드리겠습니다" />;
 }
 
-/** 요청 세 가지를 실제 사진 · 표로 보여 준다 */
+/** 요청 세 가지: 기록부 읽기 → 사진 속 결과값 → 결과 파일. 기록부 그림은 받은 실제 스캔에서 기기 정보 표만 잘랐다 */
 function Ask({ step }: SlideProps) {
   return (
     <Body className="flex flex-col">
-      <Title text="사진 속 숫자는 *OCR로*, 계산은 *엑셀로*" />
+      <Title text="기록부와 사진을 읽어 *엑셀로 정리해 달라*고 요청하셨습니다" className="text-[3.8rem]" />
       <div className="mt-auto grid grid-cols-3 gap-[2rem]">
         <Step on={step >= 0} delay={0.3} className="flex h-[31rem] flex-col overflow-hidden rounded-[2rem] bg-surface ring-1 ring-white/5">
-          <div className="relative h-[17.4rem]">
-            <img src={asset('raw/p3.jpg')} alt="장비 화면 사진: Defender 510" className="absolute inset-0 h-full w-full object-cover object-[center_85%]" draggable={false} />
-            <motion.span
-              data-overlay
-              className="absolute rounded-[0.5rem] ring-[0.3rem] ring-accent"
-              style={{ left: '20%', top: '43%', width: '39%', height: '36%', background: 'color-mix(in oklab, var(--accent) 14%, transparent)' }}
-              initial={{ opacity: 0, scale: 1.3 }}
-              animate={step >= 0 ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.3 }}
-              transition={{ duration: 0.5, ease: EASE, delay: 1 }}
-            />
+          <div className="relative h-[17.4rem] shrink-0 overflow-hidden bg-white">
+            <img src={asset('raw/record_part.jpg')} alt="정도검사 기록부 스캔: 형식승인번호 · 기기고유번호 · 취득연월일" className="absolute inset-0 h-full w-full object-cover object-left" draggable={false} />
+            {[
+              { top: '59.5%', d: 0 },
+              { top: '74.5%', d: 0.15 },
+            ].map((m) => (
+              <motion.span
+                key={m.top}
+                data-overlay
+                className="absolute rounded-[0.5rem] ring-[0.3rem] ring-accent"
+                style={{ left: '46.5%', top: m.top, width: '29%', height: '14%', background: 'color-mix(in oklab, var(--accent) 14%, transparent)' }}
+                initial={{ opacity: 0, scale: 1.3 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, ease: EASE, delay: 1 + m.d }}
+              />
+            ))}
           </div>
           <div className="flex flex-1 flex-col p-[2.2rem]">
             <p className="text-[1.5rem] font-extrabold text-accent">요청 1</p>
-            <p className="mt-[0.3rem] text-[2.6rem] font-extrabold tracking-[-0.02em]">사진 속 결과값</p>
-            <div className="mt-auto flex items-center gap-[1.2rem]">
-              <Arrow className="h-[2.4rem] w-[2.4rem] text-accent" />
-              <span className="text-[1.7rem] font-bold text-sub">OCR로 읽어서</span>
-              <motion.span
-                className="rounded-[0.6rem] bg-white px-[1.2rem] py-[0.3rem] text-[2.4rem] font-extrabold text-night tabular-nums"
-                initial={{ opacity: 0, x: -14 }}
-                animate={step >= 0 ? { opacity: 1, x: 0 } : { opacity: 0, x: -14 }}
-                transition={{ duration: 0.5, ease: EASE, delay: 1.5 }}
-              >
-                1.0306
-              </motion.span>
-            </div>
-          </div>
-        </Step>
-        <Step on={step >= 1} className="flex h-[31rem] flex-col overflow-hidden rounded-[2rem] bg-surface ring-1 ring-white/5">
-          <div className="grid h-[17.4rem] grid-cols-2 gap-[0.3rem]">
-            <img src={asset('raw/p1.jpg')} alt="형식승인표 사진" className="h-full w-full object-cover" draggable={false} />
-            <img src={asset('raw/p2.jpg')} alt="정도검사 증명서 사진" className="h-full w-full object-cover" draggable={false} />
-          </div>
-          <div className="flex flex-1 flex-col p-[2.2rem]">
-            <p className="text-[1.5rem] font-extrabold text-accent">요청 2</p>
-            <p className="mt-[0.3rem] text-[2.6rem] font-extrabold tracking-[-0.02em]">형식승인표 · 증명서</p>
+            <p className="mt-[0.3rem] text-[2.6rem] font-extrabold tracking-[-0.02em]">기록부 내용</p>
             <div className="mt-auto flex items-center gap-[0.7rem]">
               <Arrow className="h-[2.4rem] w-[2.4rem] text-accent" />
-              {['승인번호', '제조사', '제조번호'].map((c, i) => (
-                <motion.span key={c} initial={{ opacity: 0, y: 10 }} animate={step >= 1 ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }} transition={{ duration: 0.4, ease: EASE, delay: step >= 1 ? 0.6 + i * 0.15 : 0 }}>
+              {['기기번호', '취득일', '직전 검사일'].map((c, i) => (
+                <motion.span key={c} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE, delay: 1.3 + i * 0.15 }}>
                   <Chip tone="accent" className="whitespace-nowrap">
                     {c}
                   </Chip>
@@ -72,8 +57,37 @@ function Ask({ step }: SlideProps) {
             </div>
           </div>
         </Step>
+        <Step on={step >= 1} className="flex h-[31rem] flex-col overflow-hidden rounded-[2rem] bg-surface ring-1 ring-white/5">
+          <div className="relative h-[17.4rem] shrink-0">
+            <img src={asset('raw/p3.jpg')} alt="장비 화면 사진: Defender 510" className="absolute inset-0 h-full w-full object-cover object-[center_85%]" draggable={false} />
+            <motion.span
+              data-overlay
+              className="absolute rounded-[0.5rem] ring-[0.3rem] ring-accent"
+              style={{ left: '20%', top: '43%', width: '39%', height: '36%', background: 'color-mix(in oklab, var(--accent) 14%, transparent)' }}
+              initial={{ opacity: 0, scale: 1.3 }}
+              animate={step >= 1 ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.3 }}
+              transition={{ duration: 0.5, ease: EASE, delay: step >= 1 ? 0.7 : 0 }}
+            />
+          </div>
+          <div className="flex flex-1 flex-col p-[2.2rem]">
+            <p className="text-[1.5rem] font-extrabold text-accent">요청 2</p>
+            <p className="mt-[0.3rem] text-[2.6rem] font-extrabold tracking-[-0.02em]">사진 속 결과값</p>
+            <div className="mt-auto flex items-center gap-[1.2rem]">
+              <Arrow className="h-[2.4rem] w-[2.4rem] text-accent" />
+              <span className="text-[1.7rem] font-bold text-sub">OCR로 읽어서</span>
+              <motion.span
+                className="rounded-[0.6rem] bg-white px-[1.2rem] py-[0.3rem] text-[2.4rem] font-extrabold text-night"
+                initial={{ opacity: 0, x: -14 }}
+                animate={step >= 1 ? { opacity: 1, x: 0 } : { opacity: 0, x: -14 }}
+                transition={{ duration: 0.5, ease: EASE, delay: step >= 1 ? 1.1 : 0 }}
+              >
+                1.0306
+              </motion.span>
+            </div>
+          </div>
+        </Step>
         <Step on={step >= 2} className="flex h-[31rem] flex-col overflow-hidden rounded-[2rem] bg-surface ring-1 ring-white/5">
-          <div className="h-[17.4rem] bg-white p-[1.4rem] text-night">
+          <div className="h-[17.4rem] shrink-0 bg-white p-[1.4rem] text-night">
             <div className="grid grid-cols-[1fr_1fr_1fr_1.1fr_0.8fr] overflow-hidden rounded-[0.5rem] border border-[#c9d1d9] text-center text-[1.35rem] font-bold">
               {['측정 1', '측정 2', '측정 3', '허용 오차', '적부'].map((h, i) => (
                 <div key={h} className={`border-b border-[#c9d1d9] py-[0.6rem] text-white ${i < 4 ? 'border-r' : ''} ${i >= 3 ? 'bg-[#14532d]' : 'bg-[#1d6f42]'}`}>
@@ -81,7 +95,7 @@ function Ask({ step }: SlideProps) {
                 </div>
               ))}
               {['1.0306', '1.0285', '1.0302'].map((v) => (
-                <div key={v} className="border-r border-[#c9d1d9] py-[1.1rem] text-[1.7rem] tabular-nums">
+                <div key={v} className="border-r border-[#c9d1d9] py-[1.1rem] text-[1.7rem]">
                   {v}
                 </div>
               ))}
@@ -152,31 +166,37 @@ function Loop() {
   );
 }
 
-export function Frame({ src, alt, cap, className = '', delay = 0 }: { src: string; alt: string; cap: string; className?: string; delay?: number }) {
-  return (
-    <motion.figure className={className} initial={{ opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: EASE, delay }}>
-      <div className="overflow-hidden rounded-[1rem] bg-white shadow-[0_2rem_4rem_-1rem_rgb(0_0_0/0.7)] ring-1 ring-white/10">
-        <img src={asset(src)} alt={alt} className="block h-auto w-full" draggable={false} />
-      </div>
-      <figcaption className="mt-[0.7rem] text-[1.5rem] font-bold text-sub">{cap}</figcaption>
-    </motion.figure>
-  );
-}
+/** 처음 만든 판(11월)의 두 화면. 실제 현장 사진 8장(26-037969-01)을 넣어 다시 찍었다 */
+const V1 = [
+  { src: 'old/v1_phone.jpg', alt: '11월 첫 판: 휴대폰 현장 촬영 화면', cap: '휴대폰 · 현장 촬영', w: 16.4, ratio: 780 / 1688, impact: [0.8, 0.4] as [number, number] },
+  { src: 'old/v1_office.jpg', alt: '11월 첫 판: 사무실 대조 화면', cap: '사무실 · 사진과 값 대조', w: 56.8, ratio: 1920 / 1200, impact: [0.35, 0.42] as [number, number] },
+];
 
-/** 처음 만든 판(11월): 현장 휴대폰으로 찍고 사무실에서 대조하는 두 화면 */
-function First() {
+/** 처음엔 이렇게 만들었다 → 그 자리에서 깨지고, 12월 4일 미팅에서 들은 말이 남는다 */
+function First({ step }: SlideProps) {
+  const broken = step >= 1;
   return (
     <Body tight className="flex flex-col">
-      <div className="flex items-end justify-between gap-[3rem]">
-        <Title text="처음엔, *이렇게 만들었습니다*" className="text-[3.8rem]" />
-        <Reveal delay={0.7} className="mb-[0.5rem] shrink-0 rounded-full bg-surface px-[1.8rem] py-[0.8rem] ring-1 ring-white/5">
-          <span className="text-[1.6rem] font-extrabold">11월 · 첫 판</span>
-          <span className="ml-[1rem] text-[1.5rem] font-bold text-sub">휴대폰으로 찍고, 사무실에서 대조</span>
-        </Reveal>
-      </div>
-      <div className="mt-[2rem] flex flex-1 items-start justify-center gap-[2.4rem]">
-        <Frame src="old/v1_phone.jpg" alt="11월 첫 판: 휴대폰 현장 촬영 화면" cap="휴대폰 · 현장 촬영" className="w-[16.6rem] shrink-0" delay={0.25} />
-        <Frame src="old/v1_office.jpg" alt="11월 첫 판: 사무실 대조 화면" cap="사무실 · 사진과 값 대조" className="w-[57rem] shrink-0" delay={0.4} />
+      <TurnTitle
+        on={broken}
+        before={{ k: '11월 · 첫 판', t: '저희는 처음에 *이렇게 만들었습니다*' }}
+        after={{ k: '12월 4일 · 한국산업기술시험원 미팅', t: '하지만 연구원님이 원하신 것은 *이게 아니었습니다*' }}
+      />
+      <div className="relative mt-[2rem] flex flex-1 items-start justify-center gap-[2.4rem]">
+        {V1.map((f, i) => (
+          <div key={f.src} className="shrink-0" style={{ width: `${f.w}rem` }}>
+            <Step on delay={0.25 + i * 0.15}>
+              <Shatter src={f.src} alt={f.alt} broken={broken} impact={f.impact} ratio={f.ratio} />
+            </Step>
+            <motion.p className="mt-[0.7rem] text-[1.5rem] font-bold text-sub" initial={{ opacity: 0 }} animate={{ opacity: broken ? 0 : 1 }} transition={{ duration: 0.4, delay: broken ? 0 : 0.6 }}>
+              {f.cap}
+            </motion.p>
+          </div>
+        ))}
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-center gap-[2.2rem] px-[17rem]">
+          <Bubble name="연구원님" text="그 나머지는 없어도 돼. 이거만 있으면 돼요." show={broken} delay={1.6} />
+          <Bubble name="연구원님" text="너무 넓게 하지 마세요." show={broken} delay={2.3} />
+        </div>
       </div>
     </Body>
   );
@@ -213,120 +233,61 @@ function RouteVis({ kind }: { kind: (typeof ROUTE)[number]['vis'] }) {
   );
 }
 
-/** 12월 4일: 처음 판을 보신 답("너무 넓다") → 연구원님이 짚어 주신 순서로 방향성을 고쳤다 */
-function Pivot({ step }: SlideProps) {
-  const fixed = step >= 1;
+/** 입장 차이를 줄이려고, 연구원님이 짚어 주신 순서로 방향성을 고쳤다 */
+function Pivot() {
   return (
     <Body tight className="flex flex-col">
-      <div className="relative h-[8.6rem]">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={fixed ? 'after' : 'before'} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }}>
-            {fixed ? (
-              <>
-                <Kicker>12월 4일 · 연구원님이 직접 짚어 주신 순서</Kicker>
-                <Title text="그래서, *방향성을 수정했습니다*" delay={0.3} className="text-[3.8rem]" />
-              </>
-            ) : (
-              <>
-                <Kicker>12월 4일 · 한국산업기술시험원 미팅</Kicker>
-                <Title text="처음 판을 보신 답은, *너무 넓다*" className="text-[3.8rem]" />
-              </>
-            )}
-          </motion.div>
-        </AnimatePresence>
+      <div className="h-[8.6rem]">
+        <Kicker>12월 4일 · 연구원님이 직접 짚어 주신 순서</Kicker>
+        <Title text="그래서 연구원님이 짚어 주신 순서로 *방향성을 수정했습니다*" className="text-[3.8rem]" />
       </div>
-      <div className="mt-[2rem] grid min-h-0 flex-1 grid-cols-[36rem_1fr] items-center gap-[3rem]">
-        <Heard when="12월 4일 미팅" delay={0.3}>
-          그 나머지는 없어도 돼. 이거만 있으면 돼요. … <span className="text-accent">너무 넓게 하지 마세요.</span>
-        </Heard>
-        <div className="relative h-full">
-          <AnimatePresence initial={false}>
-            {fixed ? (
-              <motion.div key="route" className="absolute inset-0 flex flex-col justify-center gap-[0.9rem]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                {ROUTE.map((r, i) => (
-                  <motion.div
-                    key={r.t}
-                    className="grid grid-cols-[3rem_12.4rem_1fr] items-center gap-[1.6rem] rounded-[1.4rem] bg-surface px-[1.6rem] py-[0.8rem] ring-1 ring-white/5"
-                    initial={{ opacity: 0, x: 30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.55, ease: EASE, delay: 0.3 + i * 0.13 }}
-                  >
-                    <span className="flex h-[3rem] w-[3rem] items-center justify-center rounded-full bg-accent text-[1.5rem] font-extrabold text-night">{i + 1}</span>
-                    <div className="flex h-[4.6rem] items-center justify-center overflow-hidden rounded-[0.8rem] bg-night/60 ring-1 ring-white/10">
-                      <RouteVis kind={r.vis} />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[2rem] leading-[1.25] font-extrabold tracking-[-0.02em]">{r.t}</p>
-                      <p className="mt-[0.2rem] text-[1.45rem] font-semibold text-sub">“{r.q}”</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </motion.div>
-            ) : (
-              <motion.div
-                key="wait"
-                className="absolute inset-0 flex items-center justify-center rounded-[1.8rem] border-[0.2rem] border-dashed border-line"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                transition={{ delay: 0.9 }}
-              >
-                <p className="text-[2rem] font-extrabold text-faint">그래서?</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+      <div className="mt-[2rem] flex flex-1 flex-col justify-center gap-[1.1rem]">
+        {ROUTE.map((r, i) => (
+          <Step key={r.t} on delay={0.5 + i * 0.22} x={40} y={0} className="grid grid-cols-[3.4rem_13rem_38rem_1fr] items-center gap-[2rem] rounded-[1.4rem] bg-surface px-[2rem] py-[0.8rem] ring-1 ring-white/5">
+            <span className="flex h-[3.2rem] w-[3.2rem] items-center justify-center rounded-full bg-accent text-[1.6rem] font-extrabold text-night">{i + 1}</span>
+            <div className="flex h-[4.8rem] items-center justify-center overflow-hidden rounded-[0.8rem] bg-night/60 ring-1 ring-white/10">
+              <RouteVis kind={r.vis} />
+            </div>
+            <p className="text-[2.3rem] leading-[1.25] font-extrabold tracking-[-0.02em]">{r.t}</p>
+            <p className="text-[1.6rem] font-semibold text-sub">“{r.q}”</p>
+          </Step>
+        ))}
       </div>
     </Body>
   );
 }
 
 const V018 = [
-  { src: 'ui/o03_first.jpg', alt: '0.1.8: 1번 장비의 접수번호 단계', cap: '0.1.8 · 접수번호 단계', impact: [0.86, 0.45] as [number, number] },
-  { src: 'ui/o05b.jpg', alt: '0.1.8: 장비 사진 단계와 다음 장비 단추', cap: '0.1.8 · 장비 사진 단계', impact: [0.14, 0.45] as [number, number] },
+  { src: 'ui/o03_first.jpg', alt: '0.1.8: 1번 장비의 접수번호 단계', cap: '0.1.8 · 접수번호 단계' },
+  { src: 'ui/o05b.jpg', alt: '0.1.8: 장비 사진 단계와 다음 장비 단추', cap: '0.1.8 · 장비 사진 단계' },
 ];
 
-/** 12월 11일: 방향을 고쳐 만든 0.1.8을 들고 갔다 → 두 화면이 유리처럼 깨지고, 그 자리에 미팅에서 오간 말이 남는다 */
-function Break({ step }: SlideProps) {
-  const broken = step >= 1;
+/** 12월 11일: 방향을 고쳐 만든 0.1.8 을 들고 다시 여쭤봤다. 화면은 뒤로 물러나고 오간 말이 앞에 온다(깨지 않는다) */
+function Again({ step }: SlideProps) {
+  const asked = step >= 1;
   return (
     <Body tight className="flex flex-col">
-      <div className="relative h-[8.6rem]">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={broken ? 'after' : 'before'} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }}>
-            {broken ? (
-              <>
-                <Kicker>12월 11일 · 미팅을 하고 보니</Kicker>
-                <Title text="우리가 예상한 것이, *아니었습니다*" delay={0.5} className="text-[3.8rem]" />
-              </>
-            ) : (
-              <>
-                <Kicker>12월 11일 · 한국산업기술시험원 미팅</Kicker>
-                <Title text="0.1.8을 들고, *미팅에 갔습니다*" className="text-[3.8rem]" />
-              </>
-            )}
-          </motion.div>
-        </AnimatePresence>
+      <div className="h-[8.6rem]">
+        <Kicker>12월 11일 · 한국산업기술시험원 미팅</Kicker>
+        <Title text="0.1.8 버전을 만들어 *연구원님께 다시 여쭤봤습니다*" className="text-[3.8rem]" />
       </div>
       <div className="relative mt-[2rem] flex-1">
-        <div className="grid grid-cols-2 gap-[2.4rem]">
-          {V018.map((f, i) => (
-            <div key={f.src}>
-              <Step on delay={0.3 + i * 0.15}>
-                <Shatter src={f.src} alt={f.alt} broken={broken} impact={f.impact} />
+        <motion.div initial={false} animate={{ opacity: asked ? 0.14 : 1, scale: asked ? 0.97 : 1 }} transition={{ duration: 0.7, ease: EASE }}>
+          <div className="grid grid-cols-2 gap-[2.4rem]">
+            {V018.map((f, i) => (
+              <Step key={f.src} on delay={0.3 + i * 0.15}>
+                <Shot src={f.src} alt={f.alt} />
+                <p className="mt-[0.8rem] text-[1.5rem] font-bold text-sub">{f.cap}</p>
               </Step>
-              <motion.p className="mt-[0.8rem] text-[1.5rem] font-bold text-sub" initial={{ opacity: 0 }} animate={{ opacity: broken ? 0 : 1 }} transition={{ duration: 0.4, delay: broken ? 0 : 0.6 }}>
-                {f.cap}
-              </motion.p>
-            </div>
-          ))}
-        </div>
-        <motion.div className="mt-[1.4rem] flex" initial={{ opacity: 0, y: 20 }} animate={broken ? { opacity: 0, y: 20 } : { opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE, delay: broken ? 0 : 0.8 }}>
-          <Loop />
+            ))}
+          </div>
+          <Step on delay={0.8} className="mt-[1.4rem] flex">
+            <Loop />
+          </Step>
         </motion.div>
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-center gap-[2.2rem] px-[17rem]">
-          <Bubble me name="우리 팀" text="제가 생각한 건 그냥 완전 자동화였어요." show={broken} delay={1.6} />
-          <Bubble name="연구원님" text="이건 제가 하는 게 맞아. 수작업을 하는 게 맞아요." show={broken} delay={2.3} />
+          <Bubble me name="우리 팀" text="제가 생각한 건 그냥 완전 자동화였어요." show={asked} delay={0.5} />
+          <Bubble name="연구원님" text="이건 제가 하는 게 맞아. 수작업을 하는 게 맞아요." show={asked} delay={1.2} />
         </div>
       </div>
     </Body>
@@ -334,21 +295,21 @@ function Break({ step }: SlideProps) {
 }
 
 const GAP = [
-  { ours: '완전 자동화', theirs: '사람이 확인할 자리는 남기기', said: '“나머지는 사람이 해도 돼”' },
-  { ours: '기능을 많이', theirs: '필요한 것만, 단순하게', said: '“됐어, 거기까지만.”' },
-  { ours: '단계마다 화면 이동', theirs: '한 화면에서 끝', said: '“화면 페이지 왔다 갔다 할 필요가 없잖아요”' },
+  { ours: '현장부터 사무실까지, 전부', theirs: '필요한 것만', said: '“그거만 하면 돼요”' },
+  { ours: '휴대폰 + 서버 + 사무실 PC', theirs: '노트북 한 대', said: '“노트북을 켜가지고 이 프로그램을 딱 켜”' },
+  { ours: '단계를 나눠 대조하는 화면', theirs: '엑셀에 한 줄', said: '“한 줄을 쭉 나오게만 해주면 돼”' },
 ];
 
-/** 만드는 쪽과 쓰는 쪽의 차이. 마지막에 두 판이 가까워지며 '이 차이를 줄이는 것'이 과제가 된다 */
+/** 개발자와 클라이언트의 차이(12/4 녹음). 마지막에 두 판이 가까워지며 '입장 차이를 줄이는 것'이 주 과제가 된다 */
 function Gap({ step }: SlideProps) {
   const closed = step >= 2;
   return (
     <Body tight className="flex flex-col">
-      <Title text="만드는 쪽과 쓰는 쪽, *생각이 달랐습니다*" className="text-[4.2rem]" />
+      <Title text="개발자와 클라이언트의 생각이 *서로 달랐습니다*" className="text-[4.2rem]" />
       <div className="mt-[2.6rem] flex items-stretch justify-center">
         <motion.div layout className="w-[40rem] rounded-[2rem] bg-surface p-[2.4rem] ring-1 ring-white/5" transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}>
           <motion.p layout className="text-[1.6rem] font-extrabold text-sub">
-            개발할 때 우리가 생각한 것
+            개발자 · 우리가 생각한 것
           </motion.p>
           <div className="mt-[1.4rem] flex flex-col gap-[1.2rem]">
             {GAP.map((g, i) => (
@@ -372,7 +333,7 @@ function Gap({ step }: SlideProps) {
         </motion.div>
         <motion.div layout className="w-[46rem] rounded-[2rem] bg-accent/10 p-[2.4rem] ring-1 ring-accent/40" transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}>
           <motion.p layout className="text-[1.6rem] font-extrabold text-accent">
-            실제로 쓰는 연구원님이 원한 것
+            클라이언트 · 연구원님이 원한 것
           </motion.p>
           <div className="mt-[1.4rem] flex flex-col gap-[1.2rem]">
             {GAP.map((g, i) => (
@@ -385,7 +346,7 @@ function Gap({ step }: SlideProps) {
         </motion.div>
       </div>
       <Step on={closed} delay={0.7} className="mt-auto self-center rounded-full bg-accent px-[3rem] py-[1.2rem] text-night">
-        <p className="text-[2.6rem] font-extrabold tracking-[-0.02em]">그 뒤로 저희의 과제는, 이 차이를 줄이는 것이었습니다</p>
+        <p className="text-[2.6rem] font-extrabold tracking-[-0.02em]">그래서 주 과제를, 이 입장 차이를 줄이는 것으로 잡았습니다</p>
       </Step>
     </Body>
   );
@@ -463,7 +424,7 @@ function ReadClues() {
 }
 
 function Fixes({ step }: SlideProps) {
-  return <Lessons step={step} title="들은 말대로, *하나씩 고쳤습니다*" items={LESSONS} />;
+  return <Lessons step={step} title="그래서 들은 말씀대로 *한 번 더 고쳤습니다*" items={LESSONS} />;
 }
 
 const SIX: (OpScreen & { t: string; s: string })[] = [
@@ -480,7 +441,7 @@ function Six({ step }: SlideProps) {
   const at = Math.min(step, SIX.length - 1);
   return (
     <Body tight className="flex flex-col">
-      <Title text="그래서 화면도, *연구원님이 말씀하신 순서 그대로*" className="text-[3.8rem]" />
+      <Title text="최종본은 *연구원님이 말씀하신 순서 그대로* 움직입니다" className="text-[3.8rem]" />
       <div className="mt-[1.8rem] grid min-h-0 flex-1 grid-cols-[74rem_1fr] items-start gap-[2.4rem]">
         <Step on delay={0.2}>
           <Operate screens={SIX} at={at} />
@@ -520,9 +481,9 @@ function DemoSlide() {
   return (
     <>
       <Body className="flex flex-col">
-        <Title text="시연 ① *시료채취 · 먼지*, 사진 폴더부터 결과 엑셀까지" className="text-[4rem]" />
+        <Title text="사진 폴더부터 결과 엑셀까지, *시연으로 보여 드리겠습니다*" className="text-[4rem]" />
         <Reveal delay={0.4} className="mt-[1rem] text-[1.8rem] font-semibold text-sub">
-          최신 설치 파일 · 실제 기록부 스캔 9쪽 · 실제 현장 사진 · 45초
+          시연 ① 시료채취 · 먼지 · 최신 설치 파일 · 실제 기록부 스캔 9쪽 · 실제 현장 사진 · 45초
         </Reveal>
       </Body>
       <DemoStage src="videos/sampling.mp4" poster="videos/sampling.jpg" label="시료채취 · 먼지 기능 소개 영상: 접수번호와 수량, 기록부 PDF, 세부번호마다 사진 폴더, 판독과 멈춘 칸, 최종 출력" />
@@ -546,8 +507,8 @@ export const SAMPLE: SlideDef[] = [
     title: '요청',
     stage: 'ask',
     steps: 3,
-    notes: '그래서 시료채취 · 먼지에서 연구원님께서 요청하신 것은 세 가지였습니다. 장비 화면 사진 속 결과값을 OCR로 읽고,\n(다음) 형식승인표와 증명서 사진에서 승인번호, 제조사, 제조번호를 가져오고,\n(다음) 결과를 CSV와 엑셀 수식까지 넣어 출력하는 것입니다.',
-    images: [asset('raw/p1.jpg'), asset('raw/p2.jpg')],
+    notes: '그래서 시료채취 · 먼지에서 연구원님께서 요청하신 것은 세 가지였습니다. 첫째, 기록부입니다. 장비마다 있는 정도검사 기록부에서 기기번호, 취득일, 직전 검사일을 OCR로 읽어 불러오는 것입니다.\n(다음) 둘째, 장비 화면 사진 속 결과값을 OCR로 읽고,\n(다음) 셋째, 결과를 CSV와 엑셀 수식까지 넣어 출력하는 것입니다.',
+    images: [asset('raw/record_part.jpg'), asset('raw/p3.jpg')],
     Component: Ask,
   },
   {
@@ -555,30 +516,10 @@ export const SAMPLE: SlideDef[] = [
     section: 'sample',
     title: '처음 만든 것',
     stage: 'first',
-    steps: 1,
-    notes: '저희가 처음 만든 것입니다. 11월에는 현장에서 휴대폰으로 장비 사진을 찍고, 사무실 화면에서 사진과 값을 대조하는 두 화면으로 만들었습니다.',
-    images: ['old/v1_phone.jpg', 'old/v1_office.jpg'].map(asset),
+    steps: 2,
+    notes: '저희는 처음엔 이렇게 만들었습니다. 현장에서 휴대폰으로 장비 사진을 찍고, 사무실 화면에서 사진과 값을 대조하는 두 화면입니다.\n(다음) 하지만 이게 아니었습니다. 12월 4일 미팅에서 돌아온 답은, 그 나머지는 없어도 된다, 너무 넓게 하지 말라였습니다.',
+    images: V1.map((f) => asset(f.src)),
     Component: First,
-  },
-  {
-    id: 'sample-pivot',
-    section: 'sample',
-    title: '12월 4일 미팅',
-    stage: 'fix',
-    steps: 2,
-    notes: '12월 4일 미팅에서 이 첫 판을 보여 드렸습니다. 돌아온 답은 너무 넓다였습니다. 휴대폰 업로드와 서버까지, 저희가 범위를 너무 넓게 잡았던 것입니다. 연구원님께서는 그 나머지는 없어도 된다, 너무 넓게 하지 말라고 하셨습니다.\n(다음) 그 자리에서 연구원님께서 직접 순서를 짚어 주셨습니다. 노트북에서 프로그램을 켜고, 접수번호를 치고, 장비 사진을 넣으면 값이 칸에 들어가고, 다음 장비로 넘어가 반복하고, 마지막에 최종 출력을 누르면 엑셀 한 파일에 장비 한 대가 한 줄로 나오는 것입니다. 그래서 저희는 방향성을 수정했습니다. 이 순서대로 노트북 프로그램 하나를 다시 만들었습니다.',
-    images: [asset('raw/p3.jpg')],
-    Component: Pivot,
-  },
-  {
-    id: 'sample-break',
-    section: 'sample',
-    title: '12월 11일 미팅',
-    stage: 'fix',
-    steps: 2,
-    notes: '그렇게 다시 만든 것이 12월 초의 0.1.8입니다. 장비 한 대마다 접수번호, 기록부, 장비 사진, 확인 네 단계를 거치고, 다음 장비로 넘어가 반복합니다. 이 0.1.8을 들고 12월 11일 미팅에 갔고, 연구원님께서 그 자리에서 직접 써 보셨습니다.\n(다음) 그런데 미팅을 하고 보니, 저희가 예상한 것이 아니었습니다. 저희는 완전 자동화를 생각했는데, 연구원님은 사람이 하는 게 맞다고 하셨습니다.',
-    images: ['ui/o03_first.jpg', 'ui/o05b.jpg'].map(asset),
-    Component: Break,
   },
   {
     id: 'sample-gap',
@@ -586,8 +527,28 @@ export const SAMPLE: SlideDef[] = [
     title: '입장 차이',
     stage: 'fix',
     steps: 3,
-    notes: '개발하는 저희와, 실제로 쓰시는 연구원님 사이에 입장 차이, 이해도 차이가 있었습니다. 저희는 완전 자동화, 많은 기능, 단계마다 넘어가는 화면을 생각했습니다.\n(다음) 그런데 쓰는 입장에서 원하신 것은 달랐습니다. 사람이 확인할 자리는 남기고, 필요한 것만 단순하게, 한 화면에서 끝내는 것이었습니다.\n(다음) 그래서 그 뒤로 저희의 주된 과제는, 기능을 더하는 것이 아니라 이 차이를 줄이는 것이 됐습니다.',
+    notes: '왜 이렇게 됐는지 돌아보니, 개발자와 클라이언트의 생각이 달랐습니다. 저희는 현장부터 사무실까지 전부, 휴대폰과 서버와 사무실 PC, 단계를 나눠 대조하는 화면을 생각했습니다.\n(다음) 그런데 연구원님께서 원하신 것은 필요한 것만, 노트북 한 대에서, 엑셀에 한 줄로 나오는 것이었습니다.\n(다음) 그래서 저희는 주 과제를, 기능을 더하는 것이 아니라 이 입장 차이를 줄이는 것으로 잡았습니다.',
     Component: Gap,
+  },
+  {
+    id: 'sample-pivot',
+    section: 'sample',
+    title: '방향성 수정',
+    stage: 'fix',
+    steps: 1,
+    notes: '그래서 방향성을 수정했습니다. 같은 날 연구원님께서 직접 순서를 짚어 주셨습니다. 노트북에서 프로그램을 켜고, 접수번호를 치고, 장비 사진을 넣으면 값이 칸에 들어가고, 다음 장비로 넘어가 반복하고, 마지막에 최종 출력을 누르면 엑셀 한 파일에 장비 한 대가 한 줄로 나오는 것입니다. 이 순서대로 노트북 프로그램 하나를 다시 만들었습니다.',
+    images: [asset('raw/p3.jpg')],
+    Component: Pivot,
+  },
+  {
+    id: 'sample-again',
+    section: 'sample',
+    title: '다시 여쭤봄',
+    stage: 'fix',
+    steps: 2,
+    notes: '그렇게 나온 것이 0.1.8입니다. 장비 한 대마다 접수번호, 기록부, 장비 사진, 확인을 거치고 다음 장비로 넘어갑니다. 이 0.1.8을 들고 12월 11일에 다시 여쭤봤고, 연구원님께서 그 자리에서 직접 써 보셨습니다.\n(다음) 저희는 완전 자동화를 생각했는데, 연구원님께서는 사람이 하는 게 맞는 부분이 있다고 하셨습니다. 입장 차이가 아직 남아 있었던 것입니다.',
+    images: ['ui/o03_first.jpg', 'ui/o05b.jpg'].map(asset),
+    Component: Again,
   },
   {
     id: 'sample-fixes',
@@ -595,7 +556,7 @@ export const SAMPLE: SlideDef[] = [
     title: '요구사항 반영',
     stage: 'fix',
     steps: 6,
-    notes: '그때 들은 말을 하나씩 짚어 보겠습니다. 첫째, 접수번호 옆에 수량 칸을 만들어 달라고 하셨습니다. 저희는 장비를 한 대씩 추가하게 만들었습니다.\n(다음) 그래서 접수번호와 수량을 넣으면 세부번호가 한 번에 만들어지게 바꿨습니다.\n(다음) 둘째, 사진 파일은 직접 찾아서 넣겠다고 하셨습니다. 저희는 기록부를 넣고 사진만 올리면, 형식승인표와 증명서, 사진에 찍힌 촬영 정보를 읽어 -01, -02 장비에 사진을 자동으로 짝지어 주려 했습니다.\n(다음) 그래서 세부번호마다 사진 폴더를 사람이 1대 1로 넣게 했습니다. 자동 짝짓기는 하지 않습니다.\n(다음) 셋째, 세부 접수를 하나 누르면 바로 보이고, 이 화면 안에서 다 움직일 수 있게 해 달라고 하셨습니다. 0.1.8은 장비 한 대를 끝까지 넘겨야 다음 장비로 갈 수 있었습니다.\n(다음) 그래서 세부번호를 누르면 바로 그 장비로 가고, 한 화면에서 다른 장비의 사진으로 옮겨 갈 수 있게 했습니다.',
+    notes: '그래서 한 번 더 고쳤습니다. 첫째, 접수번호 옆에 수량 칸을 만들어 달라고 하셨습니다. 저희는 장비를 한 대씩 추가하게 만들었습니다.\n(다음) 그래서 접수번호와 수량을 넣으면 세부번호가 한 번에 만들어지게 바꿨습니다.\n(다음) 둘째, 사진 파일은 직접 찾아서 넣겠다고 하셨습니다. 저희는 기록부를 넣고 사진만 올리면, 형식승인표와 증명서, 사진에 찍힌 촬영 정보를 읽어 -01, -02 장비에 사진을 자동으로 짝지어 주려 했습니다.\n(다음) 그래서 세부번호마다 사진 폴더를 사람이 1대 1로 넣게 했습니다. 자동 짝짓기는 하지 않습니다.\n(다음) 셋째, 세부 접수를 하나 누르면 바로 보이고, 이 화면 안에서 다 움직일 수 있게 해 달라고 하셨습니다. 0.1.8은 장비 한 대를 끝까지 넘겨야 다음 장비로 갈 수 있었습니다.\n(다음) 그래서 세부번호를 누르면 바로 그 장비로 가고, 한 화면에서 다른 장비의 사진으로 옮겨 갈 수 있게 했습니다.',
     images: ['ui/x02_new.jpg', 'ui/x04_room.jpg', 'ui/o03_first.jpg', 'ui/s9_units.jpg', 'real/cert.jpg', 'real/type_plate.jpg', 'real/photo_stamp.jpg'].map(asset),
     Component: Fixes,
   },

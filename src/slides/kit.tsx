@@ -383,7 +383,7 @@ const IMPACT: [number, number] = [0.62, 0.42];
  * 화면 그림이 유리처럼 깨져 흩어진다(미팅에서 예상이 깨지는 순간).
  * 그림을 삼각 조각으로 나눠 두었다가, broken 이 켜지면 금이 가고 → 부딪힌 자리(impact)에서 바깥으로 떨어진다.
  */
-export function Shatter({ src, alt, broken, impact = IMPACT, className = '' }: { src: string; alt: string; broken: boolean; impact?: [number, number]; className?: string }) {
+export function Shatter({ src, alt, broken, impact = IMPACT, ratio = 16 / 9, className = '' }: { src: string; alt: string; broken: boolean; impact?: [number, number]; ratio?: number; className?: string }) {
   const shards = useMemo(() => {
     const rnd = seeded(20261211);
     const cols = 8;
@@ -425,7 +425,7 @@ export function Shatter({ src, alt, broken, impact = IMPACT, className = '' }: {
   }, [impact]);
   const url = `url(${asset(src)})`;
   return (
-    <div className={`relative ${className}`} style={{ aspectRatio: '16 / 9' }} role="img" aria-label={alt}>
+    <div className={`relative ${className}`} style={{ aspectRatio: String(ratio) }} role="img" aria-label={alt}>
       {shards.map((s, i) => (
         <motion.div
           key={i}
@@ -440,6 +440,21 @@ export function Shatter({ src, alt, broken, impact = IMPACT, className = '' }: {
           transition={broken ? { duration: 1.7, times: [0, 0.22, 1], ease: ['easeOut', 'easeIn'], delay: s.delay } : { duration: 0.5, ease: EASE }}
         />
       ))}
+    </div>
+  );
+}
+
+/** 뒤집히는 제목: 같은 자리에서 앞 제목이 빠지고 뒤 제목이 올라온다(처음 만든 것이 깨지는 장에서 두 과제가 함께 쓴다) */
+export function TurnTitle({ on, before, after }: { on: boolean; before: { k: string; t: string }; after: { k: string; t: string } }) {
+  const now = on ? after : before;
+  return (
+    <div className="relative h-[8.6rem]">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={on ? 'after' : 'before'} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }}>
+          <Kicker>{now.k}</Kicker>
+          <Title text={now.t} delay={on ? 0.5 : 0.15} className="text-[3.8rem]" />
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

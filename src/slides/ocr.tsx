@@ -9,7 +9,7 @@ import { EASE, Strike } from '../ui/motion';
 import { Body, Step, Title } from './kit';
 
 function Open() {
-  return <Opener section="ocr" title="틀린 값보다, *빈칸*" sub="시연에서 본 판독을 따로 들여다봅니다" />;
+  return <Opener section="ocr" title="틀린 값보다 *빈칸이 낫습니다*" sub="방금 시연에서 보신 판독을 조금 더 자세히 말씀드리겠습니다" />;
 }
 
 const PIPE = [
@@ -23,7 +23,7 @@ const PIPE = [
 function How({ step }: SlideProps) {
   return (
     <Body className="flex flex-col">
-      <Title text="숫자 칸만 잘라 *세 번 읽고*, 맞을 때만 넣습니다" />
+      <Title text="숫자 칸만 잘라 *세 번 읽고*, 값이 맞을 때만 넣습니다" className="text-[4.4rem]" />
       <div className="mt-auto grid grid-cols-[repeat(4,1fr)_1.1fr] items-stretch gap-[1.4rem]">
         {PIPE.map((p, i) => {
           const on = step >= (i < 2 ? 0 : 1);
@@ -91,7 +91,7 @@ const RECORD = ['제조번호', '취득일', '최초 검사일', '직전 검사�
 function Proof({ step }: SlideProps) {
   return (
     <Body className="flex flex-col">
-      <Title text="실제 자료로 재 보니, *틀리게 넣은 값 0*" />
+      <Title text="실제 자료로 재 보니 *틀리게 넣은 값은 하나도 없었습니다*" className="text-[3.8rem]" />
       <div className="mt-auto grid grid-cols-[1fr_26rem] items-stretch gap-[3rem]">
         <div className="flex flex-col gap-[1.2rem]">
           <Bar r={PROOF[0]} delay={0.3} />

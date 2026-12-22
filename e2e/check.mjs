@@ -1,5 +1,5 @@
 // 실제 Chrome으로 모든 장·동작을 넘겨 보는 점검. 화면 캡처 없이 DOM으로 위치·글자·오류만 잰다.
-// 사용: npm run build && npm run check
+// 사용: npm run build && npm run check   (빠르게: npm run check -- --vp 0 과 --vp 1 을 나란히)
 //
 // 문제(하나라도 있으면 실패)
 //  - 안전 여백(판 가장자리 2rem) 밖으로 나간 글자·그림: 프로젝터가 가장자리를 잘라도 보이게
@@ -18,12 +18,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 4179;
+// --vp 0 / --vp 1: 한 크기만 잰다(두 개를 나란히 돌려 시간을 줄일 때)
+const only = process.argv.includes('--vp') ? Number(process.argv[process.argv.indexOf('--vp') + 1]) : null;
+const PORT = 4179 + (only ?? 0);
 const BASE = `http://127.0.0.1:${PORT}/`;
 const VIEWPORTS = [
   { name: '1920×1080', width: 1920, height: 1080 },
   { name: '1280×800', width: 1280, height: 800 },
-];
+].filter((_, i) => only === null || i === only);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Windows에서 localhost가 IPv6(::1)로만 붙는 일이 있어 주소를 못 박는다
@@ -304,12 +306,12 @@ async function main() {
     if (first && first.join() !== seen.join()) problem(`순서|${vp.name}`, `${vp.name}: 동작 순서가 1920×1080과 달라요`);
     first ??= seen;
 
-    if (vp === VIEWPORTS[0]) {
+    if (vp.width === 1920) {
       // 거꾸로 한 칸: 같은 장의 앞 동작
       await page.keyboard.press('ArrowLeft');
       await sleep(900);
       const back = await current(page);
-      if (back !== 'changes#2') problem('뒤로', `뒤로 가기: 마지막 장에서 한 칸 뒤가 ${back} (changes#2여야 함)`);
+      if (back !== 'changes#1') problem('뒤로', `뒤로 가기: 마지막 장에서 한 칸 뒤가 ${back} (changes#1여야 함)`);
       else ok('뒤로 가기: 마지막 장 → 앞 장의 마지막 동작');
 
       // 발표자 창: 다른 위치(#/3/1)를 들고 열려도 먼저 열린 청중 화면의 위치를 따르고, 그 뒤로는 같이 넘어간다
@@ -327,7 +329,7 @@ async function main() {
       const moved = await current(page);
       const aHash = await page.evaluate(() => location.hash);
       const pHash = await presenter.evaluate(() => location.hash);
-      if (aHash !== pHash || !moved.startsWith('changes#1')) problem('발표자', `발표자 창에서 '이전'을 눌렀는데 청중 화면이 ${moved} (${aHash} / ${pHash})`);
+      if (aHash !== pHash || !moved.startsWith('changes#0')) problem('발표자', `발표자 창에서 '이전'을 눌렀는데 청중 화면이 ${moved} (${aHash} / ${pHash})`);
       else ok(`발표자 창에서 넘기면 청중 화면도 같이 넘어감 (${moved})`);
       await presenter.keyboard.press('b');
       const blackOn = await page.waitForSelector('[data-black]', { timeout: 2000 }).then(() => true, () => false);

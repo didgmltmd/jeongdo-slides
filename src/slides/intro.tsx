@@ -82,7 +82,7 @@ const GROUPS = [
 function Team() {
   return (
     <Body className="flex flex-col">
-      <Title text="정도현장 팀, *여덟 명*입니다" />
+      <Title text="저희는 여덟 명이 함께한 *정도현장 팀입니다*" />
       <div className="mt-[3.2rem] grid flex-1 grid-cols-4 gap-[1.8rem]">
         {[0, 1, 2, 3].map((col) => (
           <div key={col} className="flex flex-col gap-[1.6rem]">
@@ -134,7 +134,7 @@ function Brief({ step }: SlideProps) {
   return (
     <Body className="flex flex-col">
       <Kicker>받은 과제</Kicker>
-      <Title text="정도검사 기록을, *자동으로*" />
+      <Title text="저희는 정도검사 기록을 *자동으로 만드는 과제*를 받았습니다" className="text-[3.8rem]" />
       <div className="mt-[2.6rem] flex items-center gap-[2rem]">
         <Reveal delay={0.5} className="inline-flex shrink-0 items-center rounded-[1rem] bg-white px-[1.6rem] py-[1rem]">
           <img src={asset('logo/ktl.png')} alt="한국산업기술시험원" className="h-[2.4rem] w-auto" />
@@ -186,9 +186,9 @@ function Problem({ step }: SlideProps) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={desk ? 'desk' : 'field'} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.3 }}>
             {desk ? (
-              <Title text="돌아와서는, *한 장씩 보며 옮겨 적습니다*" delay={0.05} />
+              <Title text="사무실에 돌아오면, *한 장씩 보며 옮겨 적으십니다*" delay={0.05} />
             ) : (
-              <Title text="현장에서는, *장비 화면을 사진으로* 남깁니다" />
+              <Title text="연구원님은 현장에서 *사진으로 기록을 남기십니다*" />
             )}
           </motion.div>
         </AnimatePresence>
@@ -305,7 +305,7 @@ function Caret() {
 function Road() {
   return (
     <Body className="flex flex-col">
-      <Title text="오늘은 *과제 두 개*로 나눠 말씀드립니다" />
+      <Title text="오늘은 *과제 두 개*로 나눠 말씀드리겠습니다" />
       <div className="flex flex-1 items-center justify-center">
         <Roadmap current={-1} size="full" />
       </div>
@@ -355,7 +355,7 @@ function Principles({ step }: SlideProps) {
   return (
     <Body className="flex flex-col">
       <Kicker>두 과제 공통</Kicker>
-      <Title text="만들면서 지킨, *세 가지 원칙*" />
+      <Title text="저희는 만들면서 *세 가지 원칙*을 지켰습니다" />
       <div className="mt-auto grid grid-cols-3 gap-[2rem]">
         {PRINCIPLES.map((p, i) => (
           <Step key={p.t} on={step >= i} className="flex h-[32rem] flex-col rounded-[2rem] bg-surface p-[2.8rem] ring-1 ring-white/5">
