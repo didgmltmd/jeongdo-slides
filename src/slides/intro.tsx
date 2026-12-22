@@ -34,9 +34,9 @@ function Cover() {
           </h1>
         </div>
         <p className="mt-[3.2rem] text-[5rem] leading-[1.2] font-extrabold tracking-[-0.03em]">
-          <Words text="사진을 넣으면," delay={0.7} />
+          <Words text="하시던 일은 그대로," delay={0.7} />
           <br />
-          <Words text="*기록이 끝납니다*" delay={0.95} />
+          <Words text="*기록만 자동으로*" delay={0.95} />
         </p>
         <div className="mt-[4rem]">
           <Logos delay={1.3} />
@@ -362,7 +362,7 @@ export const INTRO: SlideDef[] = [
     id: 'cover',
     section: 'intro',
     steps: 1,
-    notes: '안녕하세요. 정도현장 팀입니다. 한국산업기술시험원 연구원님들께서 요청해 주신 정도검사 기록 프로그램, 정도현장을 보고드리겠습니다. 한 줄로 말씀드리면, 현장 사진을 넣으면 기록이 끝나는 프로그램입니다.',
+    notes: '안녕하세요. 정도현장 팀입니다. 한국산업기술시험원 연구원님들께서 요청해 주신 정도검사 기록 프로그램, 정도현장을 보고드리겠습니다. 한 줄로 말씀드리면, 하시던 일은 그대로 두고 기록만 자동으로 만들어 드리는 프로그램입니다.',
     images: [asset('ui/x05_read.jpg'), asset('icon.svg'), asset('logo/ktl.png'), asset('logo/yonam.png')],
     Component: Cover,
   },

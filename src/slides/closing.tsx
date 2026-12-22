@@ -103,7 +103,7 @@ function End() {
           시료채취 · 먼지부터 유속계까지
         </Reveal>
         <p className="mt-[1.6rem] text-[4.6rem] font-extrabold tracking-[-0.03em]">
-          <Words text="사진을 넣으면, *기록이 끝납니다*" delay={0.3} />
+          <Words text="하시던 일은 그대로, *기록만 자동으로*" delay={0.3} />
         </p>
         <Reveal delay={0.9} className="mt-[3rem] h-[0.4rem] w-[8rem] rounded-full bg-accent">
           <span />
